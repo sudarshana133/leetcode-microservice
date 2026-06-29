@@ -6,6 +6,8 @@ import { RefreshTokenStrategy } from './strategies/refreshToken.strategy';
 import { ConfigModule } from '@nestjs/config';
 import config from './config';
 import { AccessTokenStrategy } from './strategies/accessToken.strategy';
+import { ProblemsController } from './controllers/problems.controller';
+import { TagsController } from './controllers/tags.controller';
 
 @Module({
   imports: [
@@ -17,6 +19,13 @@ import { AccessTokenStrategy } from './strategies/accessToken.strategy';
           port: 3001,
         },
       },
+      {
+        name: SERVICES.PROBLEM,
+        transport: Transport.TCP,
+        options: {
+          port: 3002,
+        },
+      },
     ]),
     ConfigModule.forRoot({
       load: [config],
@@ -24,7 +33,7 @@ import { AccessTokenStrategy } from './strategies/accessToken.strategy';
       envFilePath: 'apps/api-gateway/.env',
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, TagsController, ProblemsController],
   providers: [RefreshTokenStrategy, AccessTokenStrategy],
 })
 export class ApiGatewayModule {}

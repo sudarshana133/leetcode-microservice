@@ -33,6 +33,15 @@
       "compilerOptions": {
         "tsConfigPath": "libs/libs/tsconfig.lib.json"
       }
+    },
+    "problems-service": {
+      "type": "application",
+      "root": "apps/problems-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/problems-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/problems-service/tsconfig.app.json"
+      }
     }
   }
 }

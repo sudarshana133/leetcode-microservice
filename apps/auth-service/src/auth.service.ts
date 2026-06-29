@@ -1,9 +1,4 @@
-import {
-  HttpStatus,
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import bcrypt from 'bcrypt';
@@ -11,8 +6,8 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from './prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
-import { Role } from '@prisma/client';
 import { RpcException } from '@nestjs/microservices';
+import { Role } from '../generated/prisma';
 
 @Injectable()
 export class AuthService {
@@ -238,27 +233,4 @@ export class AuthService {
       tokenId,
     };
   }
-
-  getProfile = async (userId: string) => {
-    const user = await this.prisma.user.findUnique({
-      where: {
-        id: userId,
-      },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        role: true,
-      },
-    });
-
-    if (!user) {
-      throw new RpcException({
-        statusCode: HttpStatus.NOT_FOUND,
-        message: 'User not found',
-      });
-    }
-
-    return user;
-  };
 }

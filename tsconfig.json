@@ -22,10 +22,20 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@app/libs": ["libs/common/src", "libs/common/src"],
-      "@app/libs/*": ["libs/common/src/*", "libs/common/src/*"],
-      "common/libs": ["libs/common/src"],
-      "common/libs/*": ["libs/common/src/*"],
-    },
-  },
+      "@app/libs": [
+        "libs/common/src",
+        "libs/common/src"
+      ],
+      "@app/libs/*": [
+        "libs/common/src/*",
+        "libs/common/src/*"
+      ],
+      "common/libs": [
+        "libs/common/src"
+      ],
+      "common/libs/*": [
+        "libs/common/src/*"
+      ]
+    }
+  }
 }

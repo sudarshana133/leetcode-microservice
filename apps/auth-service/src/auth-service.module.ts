@@ -16,7 +16,6 @@ import { AuthController } from './auth.controller';
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        console.log(config.get('JWT_SECRET'));
         return {
           secret: config.get<string>('JWT_SECRET')!,
           signOptions: {
