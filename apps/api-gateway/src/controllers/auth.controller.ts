@@ -16,6 +16,8 @@ import { RefreshTokenGuard } from '../guards/refreshToken.guard';
 import { GetCurrentUser } from '../decorators/get-current-user.decorator';
 import { JwtAuthGuard } from '../guards/accessToken.guard';
 import type { JwtPayload } from '../types/jwtPaylod.type';
+import { firstValueFrom } from 'rxjs';
+import { catchRpcException } from '../common/operators/catch-rpc-exception.operator';
 
 @Controller('auth')
 export class AuthController {
@@ -26,33 +28,50 @@ export class AuthController {
 
   @Post('login')
   login(@Body() data: LoginDto) {
-    return this.authServiceClient.send({ cmd: 'auth.login' }, data);
+    return firstValueFrom(
+      this.authServiceClient
+        .send({ cmd: 'auth.login' }, data)
+        .pipe(catchRpcException()),
+    );
   }
 
   @Post('register')
   register(@Body() registerUserDto: RegisterDto) {
-    return this.authServiceClient.send(
-      { cmd: 'auth.register' },
-      registerUserDto,
+    return firstValueFrom(
+      this.authServiceClient
+        .send({ cmd: 'auth.register' }, registerUserDto)
+        .pipe(catchRpcException()),
     );
   }
 
   @Post('refresh')
   @UseGuards(RefreshTokenGuard)
   refresh(@GetCurrentUser() user: RefreshTokenPayload) {
-    return this.authServiceClient.send({ cmd: 'auth.refresh' }, { ...user });
+    return firstValueFrom(
+      this.authServiceClient
+        .send({ cmd: 'auth.refresh' }, { ...user })
+        .pipe(catchRpcException()),
+    );
   }
 
   @Delete('logout')
   @UseGuards(RefreshTokenGuard)
   logout(@GetCurrentUser() user: RefreshTokenPayload) {
-    return this.authServiceClient.send({ cmd: 'auth.logout' }, { ...user });
+    return firstValueFrom(
+      this.authServiceClient
+        .send({ cmd: 'auth.logout' }, { ...user })
+        .pipe(catchRpcException()),
+    );
   }
 
   @Delete('logout-all')
   @UseGuards(JwtAuthGuard)
   logoutAll(@GetCurrentUser('id') userId: string) {
-    return this.authServiceClient.send({ cmd: 'auth.logout-all' }, { userId });
+    return firstValueFrom(
+      this.authServiceClient
+        .send({ cmd: 'auth.logout-all' }, { userId })
+        .pipe(catchRpcException()),
+    );
   }
 
   @Get('profile')

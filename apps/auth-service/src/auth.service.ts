@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   HttpStatus,
   Injectable,
   NotFoundException,
@@ -13,6 +12,7 @@ import { PrismaService } from './prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { Role } from '@prisma/client';
+import { RpcException } from '@nestjs/microservices';
 
 @Injectable()
 export class AuthService {
@@ -31,7 +31,10 @@ export class AuthService {
       },
     });
     if (user) {
-      throw new BadRequestException('Username or email already taken');
+      throw new RpcException({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: 'Username or email already taken',
+      });
     }
     const hashedPassword = await bcrypt.hash(
       registerUser.password,
@@ -58,7 +61,10 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('Email or Password is wrong');
+      throw new RpcException({
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Email or Password is wrong',
+      });
     }
 
     const isPasswordCorrect = await bcrypt.compare(
@@ -67,7 +73,10 @@ export class AuthService {
     );
 
     if (!isPasswordCorrect) {
-      throw new UnauthorizedException('Email of Password is wrong');
+      throw new RpcException({
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Email or Password is wrong',
+      });
     }
 
     const { accessToken, refreshToken, tokenId } = await this.generateTokens(
@@ -100,7 +109,10 @@ export class AuthService {
     });
 
     if (!session) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new RpcException({
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Invalid refresh token',
+      });
     }
 
     if (session.expiresAt < new Date()) {
@@ -109,7 +121,10 @@ export class AuthService {
           id: session.id,
         },
       });
-      throw new UnauthorizedException('Refresh token expired');
+      throw new RpcException({
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Refresh token expired',
+      });
     }
 
     const user = await this.prisma.user.findUnique({
@@ -153,7 +168,10 @@ export class AuthService {
       },
     });
     if (!session) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new RpcException({
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Invalid refresh token',
+      });
     }
 
     await this.prisma.session.delete({
@@ -173,7 +191,10 @@ export class AuthService {
       },
     });
     if (result.count === 0) {
-      throw new NotFoundException('No sessions found');
+      throw new RpcException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'No sessions found',
+      });
     }
 
     return {
@@ -232,7 +253,10 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new RpcException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'User not found',
+      });
     }
 
     return user;
