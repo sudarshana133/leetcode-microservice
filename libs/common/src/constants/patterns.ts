@@ -15,6 +15,8 @@ export const PROBLEMS_PATTERNS = {
   CREATE_TESTCASE: 'problems.create-testcase',
   GET_TESTCASES: 'problems.get-testcases',
   BULK_CREATE_TESTCASES: 'problems.bulk-create-testcases',
+  UPDATE_TESTCASE: 'problems.update-testcase',
+  DELETE_TESTCASE: 'problems.delete-testcase',
 } as const;
 
 export const TAGS_PATTERNS = {

@@ -22,7 +22,7 @@ import { PROBLEMS_PATTERNS } from '@app/libs/constants/patterns';
 import { catchRpcException } from '../common/operators/catch-rpc-exception.operator';
 import { GetProblemsQueryDto } from '../dto/problem-dto/get-problems-query.dto';
 import { UpdateProblemDto } from '../dto/problem-dto/update-problem.dto';
-import { CreateTestCaseDto } from 'apps/problems-service/src/dto/create-testcase.dto';
+import { CreateTestCaseDto } from '../dto/testcase-dto/create-testcase.dto';
 
 @Controller('problems')
 export class ProblemsController {

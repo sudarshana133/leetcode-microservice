@@ -11,6 +11,7 @@ import { PrismaService } from './prisma/prisma.service';
 import { CreateTestCaseDto } from './dto/create-testcase.dto';
 import { Prisma } from '../generated/prisma';
 import { RpcException } from '@nestjs/microservices';
+import { UpdateTestCaseDto } from './dto/update-testcase.dto';
 
 @Injectable()
 export class ProblemsService {
@@ -293,5 +294,38 @@ export class ProblemsService {
     return {
       message: `Created ${createdTestCases.count} testcases`,
     };
+  }
+
+  async updateTestCase(id: string, dto: UpdateTestCaseDto) {
+    try {
+      const updatedTestCase = await this.prisma.testCase.update({
+        where: { id },
+        data: dto,
+      });
+
+      return { updatedTestCase };
+    } catch {
+      throw new RpcException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'Test case not found!',
+      });
+    }
+  }
+
+  async deleteTestCase(id: string) {
+    try {
+      await this.prisma.testCase.delete({
+        where: { id },
+      });
+
+      return {
+        message: 'Test case deleted successfully!',
+      };
+    } catch {
+      throw new RpcException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'Test case not found!',
+      });
+    }
   }
 }

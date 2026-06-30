@@ -8,6 +8,7 @@ import config from './config';
 import { AccessTokenStrategy } from './strategies/accessToken.strategy';
 import { ProblemsController } from './controllers/problems.controller';
 import { TagsController } from './controllers/tags.controller';
+import { TestCaseController } from './controllers/testcase.controller';
 
 @Module({
   imports: [
@@ -33,7 +34,12 @@ import { TagsController } from './controllers/tags.controller';
       envFilePath: 'apps/api-gateway/.env',
     }),
   ],
-  controllers: [AuthController, TagsController, ProblemsController],
+  controllers: [
+    AuthController,
+    TagsController,
+    ProblemsController,
+    TestCaseController,
+  ],
   providers: [RefreshTokenStrategy, AccessTokenStrategy],
 })
 export class ApiGatewayModule {}

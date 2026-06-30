@@ -6,6 +6,7 @@ import { ProblemsService } from './problems.service';
 import { GetProblemsQueryDto } from './dto/get-problems-query.dto';
 import { UpdateProblemDto } from './dto/update-problem.dto';
 import { CreateTestCaseDto } from './dto/create-testcase.dto';
+import { UpdateTestCaseDto } from './dto/update-testcase.dto';
 
 @Controller()
 export class ProblemController {
@@ -58,5 +59,18 @@ export class ProblemController {
   ) {
     const { slug, testCases } = payload;
     return await this.problemService.bulkCreateTestCases(slug, testCases);
+  }
+
+  @MessagePattern({ cmd: PROBLEMS_PATTERNS.UPDATE_TESTCASE })
+  async updateTestCase(
+    @Payload() payload: { id: string; data: UpdateTestCaseDto },
+  ) {
+    const { id, data } = payload;
+    return await this.problemService.updateTestCase(id, data);
+  }
+
+  @MessagePattern({ cmd: PROBLEMS_PATTERNS.DELETE_TESTCASE })
+  async deleteTestCase(@Payload() id: string) {
+    return await this.problemService.deleteTestCase(id);
   }
 }
