@@ -25,3 +25,8 @@ export const TAGS_PATTERNS = {
   GET_TAG: 'tags.get-by-slug',
   DELETE_TAG: 'tags.delete',
 } as const;
+
+export const SUBMISSIONS_PATTERNS = {
+  GET_MY_SUBMISSIONS: 'submissions.get-my-submissions',
+  GET_SUBMISSION: 'submissions.get-submission',
+} as const;

@@ -25,6 +25,20 @@ services:
       - problems_data:/var/lib/postgresql
     restart: unless-stopped
 
+  submission-db:
+    image: postgres:latest
+    container_name: submission-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: postgres
+    ports:
+      - '5434:5432'
+    volumes:
+      - submission_data:/var/lib/postgresql
+    restart: unless-stopped
+
 volumes:
   auth_data:
   problems_data:
+  submission_data:

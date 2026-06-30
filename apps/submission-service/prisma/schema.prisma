@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Language {
+  PYTHON
+  JAVASCRIPT
+}
+
+enum SubmissionStatus {
+  PENDING
+  RUNNING
+
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT_EXCEEDED
+  RUNTIME_ERROR
+  COMPILATION_ERROR
+
+  SYSTEM_ERROR
+}
+
+model Submission {
+  id       String   @id @default(cuid())
+  code     String
+  language Language @default(PYTHON)
+
+  status    SubmissionStatus @default(PENDING)
+  runtimeMs Int?
+  memoryKb  Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId    String
+  problemId String
+  contestId String?
+
+  stdout   String?
+  stderr   String?
+  exitCode Int?
+
+  passedTests Int @default(0)
+  totalTests  Int @default(0)
+
+  judgeResult Json?
+
+  @@index([userId])
+  @@index([problemId])
+  @@index([status])
+  @@index([createdAt])
+}

@@ -8,12 +8,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
-
-export enum Difficulty {
-  EASY,
-  MEDIUM,
-  HARD,
-}
+import { Difficulty } from './create-problem.dto';
 
 export class GetProblemsQueryDto {
   @IsOptional()

@@ -42,6 +42,15 @@
       "compilerOptions": {
         "tsConfigPath": "apps/problems-service/tsconfig.app.json"
       }
+    },
+    "submission-service": {
+      "type": "application",
+      "root": "apps/submission-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/submission-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/submission-service/tsconfig.app.json"
+      }
     }
   }
 }

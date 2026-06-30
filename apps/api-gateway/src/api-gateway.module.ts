@@ -9,6 +9,7 @@ import { AccessTokenStrategy } from './strategies/accessToken.strategy';
 import { ProblemsController } from './controllers/problems.controller';
 import { TagsController } from './controllers/tags.controller';
 import { TestCaseController } from './controllers/testcase.controller';
+import { SubmissionsController } from './controllers/submission.controller';
 
 @Module({
   imports: [
@@ -27,6 +28,13 @@ import { TestCaseController } from './controllers/testcase.controller';
           port: 3002,
         },
       },
+      {
+        name: SERVICES.SUBMISSION,
+        transport: Transport.TCP,
+        options: {
+          port: 3003,
+        },
+      },
     ]),
     ConfigModule.forRoot({
       load: [config],
@@ -39,6 +47,7 @@ import { TestCaseController } from './controllers/testcase.controller';
     TagsController,
     ProblemsController,
     TestCaseController,
+    SubmissionsController,
   ],
   providers: [RefreshTokenStrategy, AccessTokenStrategy],
 })
