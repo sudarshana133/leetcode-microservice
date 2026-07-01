@@ -38,6 +38,14 @@ services:
       - submission_data:/var/lib/postgresql
     restart: unless-stopped
 
+  redis:
+    image: redis:latest
+    container_name: redis
+    command: redis-server --requirepass 1234
+    ports:
+      - '6379:6379'
+    restart: unless-stopped
+
 volumes:
   auth_data:
   problems_data:

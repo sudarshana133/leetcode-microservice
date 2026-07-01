@@ -33,4 +33,17 @@ export class SubmissionController {
     );
     return submission;
   }
+
+  @MessagePattern({ cmd: SUBMISSIONS_PATTERNS.SUBMIT })
+  async submit(
+    @Payload() data: { slug: string; submitDto: any; user: JwtPayload },
+  ) {
+    const { slug, submitDto, user } = data;
+    const submission = await this.submissionService.submit(
+      slug,
+      submitDto,
+      user,
+    );
+    return submission;
+  }
 }

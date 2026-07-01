@@ -73,4 +73,9 @@ export class ProblemController {
   async deleteTestCase(@Payload() id: string) {
     return await this.problemService.deleteTestCase(id);
   }
+
+  @MessagePattern({ cmd: PROBLEMS_PATTERNS.GET_PROBLEM_BY_ID })
+  async getProblemById(@Payload() id: string) {
+    return await this.problemService.getProblemById(id);
+  }
 }

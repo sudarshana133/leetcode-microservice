@@ -1,0 +1,247 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { SandboxService } from '../sandbox/sandbox.service';
+import { Language, Prisma, SubmissionStatus } from '../../generated/prisma';
+import isEqual from 'lodash/isEqual';
+import { TestCaseResult } from './interfaces/testcase-result.interface';
+import { generateWrapper } from './templates';
+import { RedisService } from '../redis/redis.service';
+import { redisKeys } from '../redis/redis.keys';
+import { calculateScore } from './utils/score-calculator';
+import { SERVICES } from '@app/libs/constants/services';
+import { ClientProxy } from '@nestjs/microservices';
+import { Problem, TestCase } from '../types/problem.type';
+import { firstValueFrom } from 'rxjs';
+import { PROBLEMS_PATTERNS } from '@app/libs/constants/patterns';
+
+@Injectable()
+export class JudgeService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly sandboxService: SandboxService,
+    private readonly redis: RedisService,
+    @Inject(SERVICES.PROBLEM)
+    private readonly problemService: ClientProxy,
+  ) {}
+
+  private async updateScore(
+    contestId: string,
+    userId: string,
+    problemId: string,
+    newScore: number,
+  ) {
+    const leaderboardKey = redisKeys.contestLeaderboard(contestId);
+    const userBestScoreKey = redisKeys.contestBestProblemScore(
+      contestId,
+      problemId,
+      userId,
+    );
+
+    const existingScore = await this.redis.get(userBestScoreKey);
+
+    const oldProblemBest = existingScore ? parseInt(existingScore) : 0;
+
+    if (newScore > oldProblemBest) {
+      const delta = newScore - oldProblemBest;
+
+      // Update best problem score
+      await this.redis.set(userBestScoreKey, newScore.toString());
+
+      // Update total score in leaderboard
+      await this.redis.zIncrBy(leaderboardKey, delta, userId);
+    }
+  }
+
+  private async getProblem(problemId: string) {
+    try {
+      const problem: Problem = await firstValueFrom(
+        this.problemService.send(
+          { cmd: PROBLEMS_PATTERNS.GET_PROBLEM_BY_ID },
+          problemId,
+        ),
+      );
+      return problem;
+    } catch {
+      throw new NotFoundException('Problem not found');
+    }
+  }
+
+  private async updateSubmission(
+    submissionId: string,
+    data: Prisma.SubmissionUpdateInput,
+  ) {
+    await this.prisma.submission.update({
+      where: {
+        id: submissionId,
+      },
+      data,
+    });
+  }
+
+  private async runTestCase(
+    testCase: TestCase,
+    code: string,
+    functionName: string,
+    language: Language,
+  ): Promise<TestCaseResult> {
+    const start = Date.now();
+    const finalCode = generateWrapper(
+      language,
+      code,
+      functionName,
+      testCase.input,
+    );
+
+    const { stderr, stdout, exitCode } = await this.sandboxService.exectueCode(
+      finalCode,
+      language,
+    );
+
+    const runtimeMs = Date.now() - start;
+
+    let actual;
+    try {
+      actual = JSON.parse(stdout);
+    } catch (error) {
+      return {
+        input: testCase.input,
+        status: SubmissionStatus.WRONG_ANSWER,
+        actual: stdout,
+        expected: testCase.expected,
+        runtimeMs,
+        stderr: 'Invalid JSON output',
+      };
+    }
+
+    const expected = testCase.expected;
+
+    if (exitCode !== 0) {
+      return {
+        input: testCase.input,
+        status: SubmissionStatus.RUNTIME_ERROR,
+        actual,
+        expected,
+        runtimeMs,
+        stderr,
+      };
+    }
+
+    if (!isEqual(actual, expected)) {
+      return {
+        input: testCase.input,
+        status: SubmissionStatus.WRONG_ANSWER,
+        actual,
+        expected,
+        runtimeMs,
+        stderr,
+      };
+    }
+
+    return {
+      input: testCase.input,
+      status: SubmissionStatus.ACCEPTED,
+      actual,
+      expected,
+      runtimeMs,
+    };
+  }
+
+  private async checkOutput(
+    submissionId: string,
+    testCases: TestCase[],
+    code: string,
+    language: Language,
+    functionName: string,
+    userId: string,
+    problemId: string,
+    contestId?: string,
+    points?: number,
+  ) {
+    const totalTests = testCases.length;
+    const judgeResults: TestCaseResult[] = [];
+    let totalRunTimeMs = 0;
+
+    for (let i = 0; i < totalTests; i++) {
+      const result = await this.runTestCase(
+        testCases[i],
+        code,
+        functionName,
+        language,
+      );
+      if (
+        !testCases[i].isHidden ||
+        result.status !== SubmissionStatus.ACCEPTED
+      ) {
+        judgeResults.push(result);
+      }
+      totalRunTimeMs += result.runtimeMs ?? 0;
+
+      if (result.status !== SubmissionStatus.ACCEPTED) {
+        if (contestId && points) {
+          const score = calculateScore(totalTests, i, points);
+          await this.updateScore(contestId, userId, problemId, score);
+        }
+        await this.updateSubmission(submissionId, {
+          status: result.status,
+          passedTests: i,
+          totalTests,
+          judgeResult: {
+            testCases: judgeResults as unknown as Prisma.InputJsonValue,
+          },
+          runtimeMs: totalRunTimeMs,
+        });
+        return;
+      }
+    }
+
+    if (contestId && points) {
+      const score = calculateScore(totalTests, totalTests, points);
+      await this.updateScore(contestId, userId, problemId, score);
+    }
+
+    await this.updateSubmission(submissionId, {
+      status: SubmissionStatus.ACCEPTED,
+      totalTests,
+      passedTests: totalTests,
+      judgeResult: {
+        testCases: judgeResults as unknown as Prisma.InputJsonValue,
+      },
+      runtimeMs: totalRunTimeMs,
+    });
+  }
+
+  async evaluateSubmission(
+    submissionId: string,
+    userId: string,
+    contestId?: string,
+    points?: number,
+  ) {
+    const submission = await this.prisma.submission.findUnique({
+      where: {
+        id: submissionId,
+      },
+    });
+
+    if (!submission) {
+      throw new NotFoundException('Submission not found');
+    }
+
+    await this.updateSubmission(submissionId, {
+      status: SubmissionStatus.RUNNING,
+    });
+
+    const problem = await this.getProblem(submission.problemId);
+
+    await this.checkOutput(
+      submissionId,
+      problem.testCases,
+      submission.code,
+      submission.language,
+      problem.functionName,
+      userId,
+      submission.problemId,
+      contestId,
+      points,
+    );
+  }
+}

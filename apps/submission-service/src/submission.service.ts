@@ -1,18 +1,26 @@
-import {
-  ForbiddenException,
-  HttpStatus,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { SearchDto } from './dto/search-dto';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma, SubmissionStatus } from '../generated/prisma/client';
 import { PrismaService } from './prisma/prisma.service';
 import { JwtPayload, Role } from './types/jwtPayload.types';
-import { RpcException } from '@nestjs/microservices';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
+import { SubmitDto } from './dto/submit.dto';
+import { SERVICES } from '@app/libs/constants/services';
+import { firstValueFrom } from 'rxjs';
+import { PROBLEMS_PATTERNS } from '@app/libs/constants/patterns';
+import { Problem } from './types/problem.type';
+import { QueueService } from '@app/libs/queue/queue.service';
 
 @Injectable()
 export class SubmissionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+
+    @Inject(SERVICES.PROBLEM)
+    private readonly problemService: ClientProxy,
+
+    private readonly queueService: QueueService,
+  ) {}
 
   async getMySubmissions(user: JwtPayload, searchDto: SearchDto) {
     try {
@@ -108,9 +116,45 @@ export class SubmissionsService {
     const isOwner = submission.userId === user.sub;
     const isAdmin = user.role === Role.ADMIN;
     if (!isOwner && !isAdmin) {
-      throw new ForbiddenException();
+      throw new RpcException({
+        statusCode: HttpStatus.FORBIDDEN,
+        message: 'Forbidden',
+      });
     }
     const { userId, ...result } = submission;
     return result;
+  }
+
+  async submit(slug: string, submitDto: SubmitDto, user: JwtPayload) {
+    const { code, language } = submitDto;
+
+    const foundProblem: Problem = await firstValueFrom(
+      this.problemService.send({ cmd: PROBLEMS_PATTERNS.GET_PROBLEM }, slug),
+    );
+
+    if (!foundProblem) {
+      throw new RpcException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'Problem not found',
+      });
+    }
+
+    const submission = await this.prisma.submission.create({
+      data: {
+        code,
+        language,
+        userId: user.sub,
+        problemId: foundProblem.id,
+        status: SubmissionStatus.PENDING,
+      },
+    });
+
+    await this.queueService.addSubmissionJob({
+      submissionId: submission.id,
+      code,
+      language,
+      userId: user.sub,
+    });
+    return submission;
   }
 }

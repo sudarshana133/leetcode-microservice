@@ -1,8 +1,10 @@
 import {
+  Body,
   Controller,
   Get,
   Inject,
   Param,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -18,6 +20,7 @@ import {
   SUBMISSIONS_PATTERNS,
 } from '@app/libs/constants/patterns';
 import { catchRpcException } from '../common/operators/catch-rpc-exception.operator';
+import { SubmitDto } from '../dto/submission-dto/submit.dto';
 
 @Controller('submissions')
 export class SubmissionsController {
@@ -45,7 +48,6 @@ export class SubmissionsController {
           .send({ cmd: PROBLEMS_PATTERNS.GET_PROBLEM }, problemSlug)
           .pipe(catchRpcException()),
       );
-      console.log(problem);
 
       problemId = problem?.id as string;
     }
@@ -74,6 +76,27 @@ export class SubmissionsController {
           {
             user,
             submissionId: id,
+          },
+        )
+        .pipe(catchRpcException()),
+    );
+  }
+
+  @Post(':slug/submit')
+  @UseGuards(JwtAuthGuard)
+  submit(
+    @Param('slug') slug: string,
+    @Body() submitDto: SubmitDto,
+    @GetCurrentUser() user: JwtPayload,
+  ) {
+    return firstValueFrom(
+      this.submissionService
+        .send(
+          { cmd: SUBMISSIONS_PATTERNS.SUBMIT },
+          {
+            slug,
+            submitDto,
+            user,
           },
         )
         .pipe(catchRpcException()),

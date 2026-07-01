@@ -328,4 +328,21 @@ export class ProblemsService {
       });
     }
   }
+
+  async getProblemById(id: string) {
+    try {
+      const problem = await this.prisma.problem.findUnique({
+        where: { id },
+        include: {
+          testCases: true,
+        },
+      });
+      return problem;
+    } catch {
+      throw new RpcException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'Problem not found!',
+      });
+    }
+  }
 }
