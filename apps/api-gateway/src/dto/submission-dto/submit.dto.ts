@@ -1,5 +1,5 @@
 import { IsEnum, IsString, MinLength } from 'class-validator';
-import { Language } from './search-dto';
+import { Language } from './search.dto';
 
 export class SubmitDto {
   @IsString()

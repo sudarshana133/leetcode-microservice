@@ -6,7 +6,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { catchError, throwError } from 'rxjs';
+import { catchError, MonoTypeOperatorFunction, throwError } from 'rxjs';
 
 interface RpcExceptionLike {
   statusCode?: number;
@@ -17,7 +17,7 @@ interface RpcExceptionLike {
   };
 }
 
-export function catchRpcException() {
+export function catchRpcException<T>(): MonoTypeOperatorFunction<T> {
   return catchError((error: RpcExceptionLike) => {
     const statusCode = error?.statusCode || error?.response?.statusCode;
 

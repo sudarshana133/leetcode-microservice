@@ -78,4 +78,9 @@ export class ProblemController {
   async getProblemById(@Payload() id: string) {
     return await this.problemService.getProblemById(id);
   }
+
+  @MessagePattern({ cmd: PROBLEMS_PATTERNS.GET_PROBLEM_BY_IDS })
+  async getProblemByIds(@Payload() ids: string[]) {
+    return await this.problemService.getProblemByIds(ids);
+  }
 }

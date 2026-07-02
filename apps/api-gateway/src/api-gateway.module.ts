@@ -10,6 +10,7 @@ import { ProblemsController } from './controllers/problems.controller';
 import { TagsController } from './controllers/tags.controller';
 import { TestCaseController } from './controllers/testcase.controller';
 import { SubmissionsController } from './controllers/submission.controller';
+import { SubmissionService } from './services/submission.service';
 
 @Module({
   imports: [
@@ -49,6 +50,6 @@ import { SubmissionsController } from './controllers/submission.controller';
     TestCaseController,
     SubmissionsController,
   ],
-  providers: [RefreshTokenStrategy, AccessTokenStrategy],
+  providers: [RefreshTokenStrategy, AccessTokenStrategy, SubmissionService],
 })
 export class ApiGatewayModule {}

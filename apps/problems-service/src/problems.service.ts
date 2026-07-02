@@ -345,4 +345,22 @@ export class ProblemsService {
       });
     }
   }
+
+  async getProblemByIds(ids: string[]) {
+    try {
+      const problems = await this.prisma.problem.findMany({
+        where: { id: { in: ids } },
+        include: {
+          testCases: true,
+          tags: true,
+        },
+      });
+      return problems;
+    } catch {
+      throw new RpcException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'Problems not found!',
+      });
+    }
+  }
 }

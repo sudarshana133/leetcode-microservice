@@ -13,6 +13,7 @@ export const PROBLEMS_PATTERNS = {
   DELETE_PROBLEM: 'problems.delete',
   GET_PROBLEM: 'problems.get-by-slug',
   GET_PROBLEM_BY_ID: 'problems.get-problem-by-id',
+  GET_PROBLEM_BY_IDS: 'problems.get-problem-by-ids',
   CREATE_TESTCASE: 'problems.create-testcase',
   GET_TESTCASES: 'problems.get-testcases',
   BULK_CREATE_TESTCASES: 'problems.bulk-create-testcases',

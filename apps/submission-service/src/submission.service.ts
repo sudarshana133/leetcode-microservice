@@ -61,6 +61,7 @@ export class SubmissionsService {
             passedTests: true,
             totalTests: true,
             judgeResult: true,
+            problemId: true,
           },
         }),
         this.prisma.submission.count({ where }),
@@ -103,6 +104,7 @@ export class SubmissionsService {
         totalTests: true,
         judgeResult: true,
         userId: true,
+        problemId: true,
       },
     });
 
