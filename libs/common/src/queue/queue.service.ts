@@ -10,9 +10,10 @@ export class QueueService {
     private readonly submissionQueue: Queue,
   ) {}
 
-  addSubmissionJob<T>(data: T) {
+  async addSubmissionJob<T>(data: T) {
     const { name, maxAttempts, backoffType, delay } = JOBS.PROCESS_SUBMISSION;
-    return this.submissionQueue.add(name, data, {
+
+    const job = await this.submissionQueue.add(name, data, {
       attempts: maxAttempts,
       backoff: {
         type: backoffType,
@@ -21,5 +22,6 @@ export class QueueService {
       removeOnComplete: 100,
       removeOnFail: 500,
     });
+    return job;
   }
 }

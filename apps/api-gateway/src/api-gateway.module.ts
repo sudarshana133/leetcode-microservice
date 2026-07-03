@@ -3,7 +3,7 @@ import { AuthController } from './controllers/auth.controller';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { SERVICES } from '@app/libs/constants/services';
 import { RefreshTokenStrategy } from './strategies/refreshToken.strategy';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import config from './config';
 import { AccessTokenStrategy } from './strategies/accessToken.strategy';
 import { ProblemsController } from './controllers/problems.controller';
@@ -14,35 +14,48 @@ import { SubmissionService } from './services/submission.service';
 
 @Module({
   imports: [
-    ClientsModule.register([
-      {
-        name: SERVICES.AUTH,
-        transport: Transport.TCP,
-        options: {
-          port: 3001,
-        },
-      },
-      {
-        name: SERVICES.PROBLEM,
-        transport: Transport.TCP,
-        options: {
-          port: 3002,
-        },
-      },
-      {
-        name: SERVICES.SUBMISSION,
-        transport: Transport.TCP,
-        options: {
-          port: 3003,
-        },
-      },
-    ]),
     ConfigModule.forRoot({
       load: [config],
       isGlobal: true,
       envFilePath: 'apps/api-gateway/.env',
     }),
+    ClientsModule.registerAsync([
+      {
+        name: SERVICES.AUTH,
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('AUTH_SERVICE_HOST'),
+            port: configService.get<number>('AUTH_SERVICE_PORT'),
+          },
+        }),
+      },
+      {
+        name: SERVICES.PROBLEM,
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('PROBLEMS_SERVICE_HOST'),
+            port: configService.get<number>('PROBLEMS_SERVICE_PORT'),
+          },
+        }),
+      },
+      {
+        name: SERVICES.SUBMISSION,
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('SUBMISSION_SERVICE_HOST'),
+            port: configService.get<number>('SUBMISSION_SERVICE_PORT'),
+          },
+        }),
+      },
+    ]),
   ],
+
   controllers: [
     AuthController,
     TagsController,
@@ -50,6 +63,7 @@ import { SubmissionService } from './services/submission.service';
     TestCaseController,
     SubmissionsController,
   ],
+
   providers: [RefreshTokenStrategy, AccessTokenStrategy, SubmissionService],
 })
 export class ApiGatewayModule {}

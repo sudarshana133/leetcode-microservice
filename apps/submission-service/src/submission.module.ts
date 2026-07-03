@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import config from './config';
 import { PrismaModule } from './prisma/prisma.module';
 import { SubmissionController } from './submission.controller';
@@ -17,13 +17,17 @@ import { JudgeModule } from './judge/judge.module';
       isGlobal: true,
       envFilePath: 'apps/submission-service/.env',
     }),
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         name: SERVICES.PROBLEM,
-        transport: Transport.TCP,
-        options: {
-          port: 3002,
-        },
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('PROBLEMS_SERVICE_HOST'),
+            port: configService.get<number>('PROBLEMS_SERVICE_PORT'),
+          },
+        }),
       },
     ]),
     PrismaModule,

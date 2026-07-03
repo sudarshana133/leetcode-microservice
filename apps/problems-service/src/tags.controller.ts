@@ -2,7 +2,7 @@ import { TAGS_PATTERNS } from '@app/libs/constants/patterns';
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { TagsService } from './tags.service';
-import { CreateTagDto } from 'apps/api-gateway/src/dto/tag-dto/create-tag.dto';
+import { CreateTagDto } from './dto/create-tag.dto';
 
 @Controller()
 export class TagsController {

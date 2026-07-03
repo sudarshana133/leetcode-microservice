@@ -5,23 +5,31 @@ import { SandboxModule } from '../sandbox/sandbox.module';
 import { RedisModule } from '../redis/redis.module';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { SERVICES } from '@app/libs/constants/services';
+import { ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         name: SERVICES.PROBLEM,
-        transport: Transport.TCP,
-        options: {
-          port: 3002,
-        },
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('PROBLEMS_SERVICE_HOST'),
+            port: configService.get<number>('PROBLEMS_SERVICE_PORT'),
+          },
+        }),
       },
     ]),
+
     PrismaModule,
     SandboxModule,
     RedisModule,
   ],
+
   providers: [JudgeService],
+
   exports: [JudgeService],
 })
 export class JudgeModule {}

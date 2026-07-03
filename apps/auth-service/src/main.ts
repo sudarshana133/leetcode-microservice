@@ -2,17 +2,26 @@ import { NestFactory } from '@nestjs/core';
 import { AuthServiceModule } from './auth-service.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
+import { ConfigService } from '@nestjs/config';
+
 async function bootstrap() {
-  const authApp = await NestFactory.createMicroservice<MicroserviceOptions>(
-    AuthServiceModule,
-    {
-      transport: Transport.TCP,
-      options: {
-        port: 3001,
-      },
+  const app = await NestFactory.create(AuthServiceModule);
+
+  const configService = app.get(ConfigService);
+
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.TCP,
+    options: {
+      host: configService.get<string>('AUTH_SERVICE_HOST'),
+      port: configService.get<number>('AUTH_SERVICE_PORT'),
     },
+  });
+
+  await app.startAllMicroservices();
+
+  console.log(
+    `Auth service listening on port ${configService.get('AUTH_SERVICE_PORT')}`,
   );
-  await authApp.listen();
-  console.log('Auth service listeninig on port 3001');
 }
+
 bootstrap();

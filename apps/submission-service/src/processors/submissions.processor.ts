@@ -41,6 +41,8 @@ export class SubmissionProcessor extends WorkerHost {
   }
 
   async process(job: Job): Promise<any> {
+    console.log(`Job received: ${job.id}`);
+
     const { submissionId, contestId, userId, points } = job.data;
     console.log(`START ${submissionId}`, new Date().toISOString());
     try {
@@ -50,7 +52,10 @@ export class SubmissionProcessor extends WorkerHost {
         contestId,
         points,
       );
+      console.log(`Job finished: ${job.id}`);
     } catch (error) {
+      console.log(error);
+
       throw new Error('Something went wrong!');
     }
   }

@@ -1,19 +1,30 @@
 import { NestFactory } from '@nestjs/core';
 import { SubmissionServiceModule } from './submission.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(SubmissionServiceModule);
+
+  const configService = app.get(ConfigService);
+
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.TCP,
     options: {
-      port: 3003,
+      host: configService.get<string>('SUBMISSION_SERVICE_HOST'),
+      port: configService.get<number>('SUBMISSION_SERVICE_PORT'),
     },
   });
-  await app.startAllMicroservices();
-  await app.listen(3004);
 
-  console.log('Submission service listening on port 3003');
-  console.log('Submission service http service listening on port 3004');
+  await app.startAllMicroservices();
+
+  const httpPort = configService.get<number>('SUBMISSION_SERVICE_HTTP_PORT')!;
+  await app.listen(httpPort);
+
+  console.log(
+    `Submission service listening on port ${configService.get('SUBMISSION_SERVICE_PORT')}`,
+  );
+  console.log(`Submission service http service listening on port ${httpPort}`);
 }
+
 bootstrap();

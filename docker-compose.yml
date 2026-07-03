@@ -46,6 +46,67 @@ services:
       - '6379:6379'
     restart: unless-stopped
 
+  api-gateway:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    container_name: api-gateway
+    ports:
+      - '3000:3000'
+
+    env_file:
+      - apps/api-gateway/.env
+
+    restart: unless-stopped
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+    container_name: auth-service
+    ports:
+      - '3001:3001'
+
+    env_file:
+      - apps/auth-service/.env
+
+    restart: unless-stopped
+    depends_on:
+      - auth-db
+
+  problems-service:
+    build:
+      context: .
+      dockerfile: apps/problems-service/Dockerfile
+    container_name: problems-service
+    ports:
+      - '3002:3002'
+
+    env_file:
+      - apps/problems-service/.env
+
+    restart: unless-stopped
+    depends_on:
+      - problem-db
+
+  submission-service:
+    build:
+      context: .
+      dockerfile: apps/submission-service/Dockerfile
+    container_name: submission-service
+    ports:
+      - '3003:3003'
+
+    env_file:
+      - apps/submission-service/.env
+
+    restart: unless-stopped
+    depends_on:
+      - submission-db
+      - redis
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
 volumes:
   auth_data:
   problems_data:
