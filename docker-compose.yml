@@ -106,6 +106,7 @@ services:
       - redis
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/leetcode-sandbox:/tmp/leetcode-sandbox
 
 volumes:
   auth_data:

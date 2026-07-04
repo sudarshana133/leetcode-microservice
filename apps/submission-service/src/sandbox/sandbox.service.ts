@@ -11,7 +11,7 @@ export class SandboxService {
   async exectueCode(code: string, language: Language) {
     const executionId = randomUUID();
     const config = LANGUAGE_CONFIG[language];
-    const tempDir = path.join(process.cwd(), 'temp', executionId);
+    const tempDir = path.join('/tmp/leetcode-sandbox', executionId);
 
     await fs.mkdir(tempDir, { recursive: true });
 
