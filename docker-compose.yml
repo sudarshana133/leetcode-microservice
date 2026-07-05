@@ -88,9 +88,6 @@ services:
     build:
       context: .
       dockerfile: apps/submission-service/Dockerfile
-    container_name: submission-service
-    ports:
-      - '3003:3003'
     restart: unless-stopped
     depends_on:
       - submission-db

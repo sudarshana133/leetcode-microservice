@@ -3,6 +3,7 @@ import { AuthServiceModule } from './auth-service.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
 import { ConfigService } from '@nestjs/config';
+import { Logger } from 'nestjs-pino';
 
 async function bootstrap() {
   const app = await NestFactory.create(AuthServiceModule);
@@ -18,7 +19,7 @@ async function bootstrap() {
   });
 
   await app.startAllMicroservices();
-
+  app.useLogger(app.get(Logger));
   console.log(
     `Auth service listening on port ${configService.get('AUTH_SERVICE_PORT')}`,
   );

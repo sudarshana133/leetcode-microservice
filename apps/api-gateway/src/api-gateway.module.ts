@@ -11,6 +11,8 @@ import { TagsController } from './controllers/tags.controller';
 import { TestCaseController } from './controllers/testcase.controller';
 import { SubmissionsController } from './controllers/submission.controller';
 import { SubmissionService } from './services/submission.service';
+import { LoggerModule } from 'nestjs-pino';
+import { pinoConfig } from '../../../libs/common/src/logger/pino.config';
 
 @Module({
   imports: [
@@ -18,6 +20,12 @@ import { SubmissionService } from './services/submission.service';
       load: [config],
       isGlobal: true,
       envFilePath: 'apps/api-gateway/.env',
+    }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        return pinoConfig(config);
+      },
     }),
     ClientsModule.registerAsync([
       {

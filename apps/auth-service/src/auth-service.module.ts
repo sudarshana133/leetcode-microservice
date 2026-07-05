@@ -5,6 +5,8 @@ import config from '../config';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthController } from './auth.controller';
+import { LoggerModule } from 'nestjs-pino';
+import { pinoConfig } from '@app/libs/logger/pino.config';
 
 @Module({
   imports: [
@@ -12,6 +14,10 @@ import { AuthController } from './auth.controller';
       load: [config],
       isGlobal: true,
       envFilePath: 'apps/auth-service/.env',
+    }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: pinoConfig,
     }),
     JwtModule.registerAsync({
       inject: [ConfigService],
