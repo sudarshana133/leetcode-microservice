@@ -7,4 +7,5 @@ export default () => ({
   PROBLEMS_SERVICE_PORT: process.env.PROBLEMS_SERVICE_PORT!,
   AUTH_SERVICE_PORT: process.env.AUTH_SERVICE_PORT!,
   SUBMISSION_SERVICE_PORT: process.env.SUBMISSION_SERVICE_PORT!,
+  NODE_ENV: process.env.NODE_ENV!,
 });

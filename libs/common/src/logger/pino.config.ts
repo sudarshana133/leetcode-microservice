@@ -13,19 +13,8 @@ export const pinoConfig = (config: ConfigService): Params => {
         }
         return id;
       },
-      serializers: {
-        req(req) {
-          return {
-            id: req.id,
-            method: req.method,
-            url: req.url,
-          };
-        },
-        res(res) {
-          return {
-            statusCode: res.statusCode,
-          };
-        },
+      customAttributeKeys: {
+        reqId: 'requestId',
       },
       autoLogging: {
         ignore: (req) => req.url === '/health',
@@ -40,6 +29,12 @@ export const pinoConfig = (config: ConfigService): Params => {
       customErrorMessage(req) {
         return `${req.method} ${req.url} failed`;
       },
+      customProps: (req, res) => ({
+        requestId: req.id,
+        method: req.method,
+        url: req.url,
+        statusCode: res.statusCode,
+      }),
       transport:
         config.get<string>('NODE_ENV') !== 'production'
           ? {
