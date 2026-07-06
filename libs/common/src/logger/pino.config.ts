@@ -16,6 +16,14 @@ export const pinoConfig = (config: ConfigService): Params => {
 
         return id;
       },
+      serializers: {
+        req() {
+          return null;
+        },
+        res() {
+          return null;
+        },
+      },
       customAttributeKeys: {
         reqId: 'requestId',
       },
