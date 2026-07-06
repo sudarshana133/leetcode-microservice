@@ -1,16 +1,19 @@
 import { ConfigService } from '@nestjs/config';
-import { randomUUID } from 'crypto';
 import { Params } from 'nestjs-pino';
+import { randomUUID } from 'node:crypto';
 
 export const pinoConfig = (config: ConfigService): Params => {
   return {
     pinoHttp: {
       genReqId: (req, res) => {
-        const id = req.headers['x-request-id'] || randomUUID();
+        const id = (req.headers['x-request-id'] as string) ?? randomUUID();
 
-        if (res && !res.headersSent) {
+        req.headers['x-request-id'] = id;
+
+        if (!res.headersSent) {
           res.setHeader('x-request-id', id);
         }
+
         return id;
       },
       customAttributeKeys: {

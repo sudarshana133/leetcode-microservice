@@ -9,6 +9,7 @@ import { randomUUID } from 'crypto';
 import { RpcException } from '@nestjs/microservices';
 import { Role } from '../generated/prisma';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 
 @Injectable()
 export class AuthService {
@@ -18,11 +19,13 @@ export class AuthService {
     private readonly prisma: PrismaService,
     @InjectPinoLogger(AuthService.name)
     private readonly logger: PinoLogger,
+    private readonly asyncContext: AsyncContextService,
   ) {}
 
   private saltRounds = 10;
 
-  async register(registerUser: RegisterDto, requestId: string) {
+  async register(registerUser: RegisterDto) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.info(
       {
         requestId,
@@ -74,7 +77,8 @@ export class AuthService {
     };
   }
 
-  async login(userLogin: LoginDto, requestId: string) {
+  async login(userLogin: LoginDto) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.info(
       {
         requestId,
@@ -152,7 +156,8 @@ export class AuthService {
     };
   }
 
-  async refreshTokens(userId: string, tokenId: string, requestId: string) {
+  async refreshTokens(userId: string, tokenId: string) {
+    const requestId = this.asyncContext.get('requestId');
     const session = await this.prisma.session.findFirst({
       where: {
         userId,
@@ -237,7 +242,8 @@ export class AuthService {
     };
   }
 
-  async logout(userId: string, tokenId: string, requestId: string) {
+  async logout(userId: string, tokenId: string) {
+    const requestId = this.asyncContext.get('requestId');
     const session = await this.prisma.session.findFirst({
       where: {
         userId,
@@ -278,7 +284,8 @@ export class AuthService {
     };
   }
 
-  async logoutAll(userId: string, requestId: string) {
+  async logoutAll(userId: string) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.info(
       {
         requestId,

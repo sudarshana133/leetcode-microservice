@@ -6,7 +6,6 @@ import {
   Get,
   Inject,
   Post,
-  Req,
   UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
@@ -21,7 +20,7 @@ import { firstValueFrom } from 'rxjs';
 import { catchRpcException } from '../common/operators/catch-rpc-exception.operator';
 import { AUTH_PATTERNS } from '@app/libs/constants/patterns';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
-import type { Request } from 'express';
+import { AsyncContextService } from '../../../../libs/common/src/async-context/async-context.service';
 
 @Controller('auth')
 export class AuthController {
@@ -31,10 +30,14 @@ export class AuthController {
 
     @InjectPinoLogger(AuthController.name)
     private readonly logger: PinoLogger,
+
+    private readonly asyncContext: AsyncContextService,
   ) {}
 
   @Post('login')
-  login(@Body() data: LoginDto, @Req() req: Request) {
+  login(@Body() data: LoginDto) {
+    const requestId = this.asyncContext.get('requestId');
+
     this.logger.info(
       {
         email: data.email,
@@ -48,7 +51,7 @@ export class AuthController {
           { cmd: AUTH_PATTERNS.AUTH_LOGIN },
           {
             data,
-            requestId: req.id,
+            requestId,
           },
         )
         .pipe(catchRpcException()),
@@ -56,7 +59,8 @@ export class AuthController {
   }
 
   @Post('register')
-  register(@Body() registerUserDto: RegisterDto, @Req() req: Request) {
+  register(@Body() registerUserDto: RegisterDto) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.info(
       {
         email: registerUserDto.email,
@@ -71,7 +75,7 @@ export class AuthController {
           { cmd: AUTH_PATTERNS.AUTH_REGISTER },
           {
             registerUserDto,
-            requestId: req.id,
+            requestId,
           },
         )
         .pipe(catchRpcException()),
@@ -80,7 +84,8 @@ export class AuthController {
 
   @Post('refresh')
   @UseGuards(RefreshTokenGuard)
-  refresh(@GetCurrentUser() user: RefreshTokenPayload, @Req() req: Request) {
+  refresh(@GetCurrentUser() user: RefreshTokenPayload) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.info(
       {
         userId: user.sub,
@@ -94,7 +99,7 @@ export class AuthController {
           { cmd: AUTH_PATTERNS.AUTH_REFRESH },
           {
             user,
-            requestId: req.id,
+            requestId,
           },
         )
         .pipe(catchRpcException()),
@@ -103,7 +108,8 @@ export class AuthController {
 
   @Delete('logout')
   @UseGuards(RefreshTokenGuard)
-  logout(@GetCurrentUser() user: RefreshTokenPayload, @Req() req: Request) {
+  logout(@GetCurrentUser() user: RefreshTokenPayload) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.info(
       {
         userId: user.sub,
@@ -116,7 +122,7 @@ export class AuthController {
           { cmd: AUTH_PATTERNS.AUTH_LOGOUT },
           {
             user,
-            requestId: req.id,
+            requestId,
           },
         )
         .pipe(catchRpcException()),
@@ -125,7 +131,8 @@ export class AuthController {
 
   @Delete('logout-all')
   @UseGuards(JwtAuthGuard)
-  logoutAll(@GetCurrentUser('id') userId: string, @Req() req: Request) {
+  logoutAll(@GetCurrentUser('id') userId: string) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.warn(
       {
         userId,
@@ -138,7 +145,7 @@ export class AuthController {
           { cmd: AUTH_PATTERNS.AUTH_LOGOUT_ALL },
           {
             userId,
-            requestId: req.id,
+            requestId,
           },
         )
         .pipe(catchRpcException()),
@@ -147,10 +154,11 @@ export class AuthController {
 
   @Get('profile')
   @UseGuards(JwtAuthGuard)
-  getProfile(@GetCurrentUser() user: JwtPayload, @Req() req: Request) {
+  getProfile(@GetCurrentUser() user: JwtPayload) {
+    const requestId = this.asyncContext.get('requestId');
     this.logger.debug(
       {
-        requestId: req.id,
+        requestId,
         userId: user.sub,
       },
       'Profile accessed',

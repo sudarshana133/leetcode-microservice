@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AuthController } from './controllers/auth.controller';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { SERVICES } from '@app/libs/constants/services';
@@ -13,6 +13,8 @@ import { SubmissionsController } from './controllers/submission.controller';
 import { SubmissionService } from './services/submission.service';
 import { LoggerModule } from 'nestjs-pino';
 import { pinoConfig } from '../../../libs/common/src/logger/pino.config';
+import { AsyncContextModule } from '../../../libs/common/src/async-context/async-context.module';
+import { AsyncContextMiddleware } from '../../../libs/common/src/async-context/async-context.middleware';
 
 @Module({
   imports: [
@@ -62,6 +64,7 @@ import { pinoConfig } from '../../../libs/common/src/logger/pino.config';
         }),
       },
     ]),
+    AsyncContextModule,
   ],
 
   controllers: [
@@ -74,4 +77,8 @@ import { pinoConfig } from '../../../libs/common/src/logger/pino.config';
 
   providers: [RefreshTokenStrategy, AccessTokenStrategy, SubmissionService],
 })
-export class ApiGatewayModule {}
+export class ApiGatewayModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(AsyncContextMiddleware).forRoutes('*');
+  }
+}

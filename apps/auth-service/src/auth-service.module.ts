@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthController } from './auth.controller';
 import { LoggerModule } from 'nestjs-pino';
 import { pinoConfig } from '@app/libs/logger/pino.config';
+import { AsyncContextModule } from '@app/libs/async-context/async-context.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { pinoConfig } from '@app/libs/logger/pino.config';
       },
     }),
     PrismaModule,
+    AsyncContextModule,
   ],
   controllers: [AuthController],
   providers: [AuthService],
