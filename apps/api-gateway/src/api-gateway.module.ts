@@ -15,6 +15,8 @@ import { LoggerModule } from 'nestjs-pino';
 import { pinoConfig } from '../../../libs/common/src/logger/pino.config';
 import { AsyncContextModule } from '../../../libs/common/src/async-context/async-context.module';
 import { AsyncContextMiddleware } from '../../../libs/common/src/async-context/async-context.middleware';
+import { ShutdownService } from './services/shutdown.service';
+import { ShutDownTestController } from './controllers/shutdown-test.controller';
 
 @Module({
   imports: [
@@ -73,9 +75,15 @@ import { AsyncContextMiddleware } from '../../../libs/common/src/async-context/a
     ProblemsController,
     TestCaseController,
     SubmissionsController,
+    ShutDownTestController,
   ],
 
-  providers: [RefreshTokenStrategy, AccessTokenStrategy, SubmissionService],
+  providers: [
+    RefreshTokenStrategy,
+    AccessTokenStrategy,
+    SubmissionService,
+    ShutdownService,
+  ],
 })
 export class ApiGatewayModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
