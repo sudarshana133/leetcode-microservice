@@ -8,6 +8,7 @@ export class ShutDownTestController {
 
     return {
       message: 'Slow request completed successfully',
+      instanceId: process.env.INSTANCE_ID,
     };
   }
 }
