@@ -3,8 +3,6 @@ services:
     build:
       context: ../..
       dockerfile: apps/problems-service/Dockerfile
-      args:
-        DATABASE_URL: ${DATABASE_URL}
     container_name: problems-service
     env_file:
       - ../../apps/problems-service/.env

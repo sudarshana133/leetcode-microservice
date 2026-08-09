@@ -16,27 +16,19 @@ RUN pnpm install --frozen-lockfile
 
 FROM base AS builder
 
-ARG DATABASE_URL
-ENV DATABASE_URL=$DATABASE_URL
-
 COPY package.json pnpm-lock.yaml tsconfig.json tsconfig.build.json nest-cli.json ./
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/problems-service ./apps/problems-service
 COPY libs ./libs
 
 RUN pnpm exec prisma generate --schema=apps/problems-service/prisma/schema.prisma
-RUN pnpm exec prisma migrate deploy --schema=apps/problems-service/prisma/schema.prisma
 RUN pnpm run build problems-service
 
-# Stage 4: Install production dependencies only
+# Stage 4: Install dependencies for production (including Prisma CLI)
 
 FROM base AS prod-dependencies
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --prod --no-optional --frozen-lockfile
-RUN apk add --no-cache curl && \
-curl -sf https://gobinaries.com/tj/node-prune | sh && \
-node-prune && \
-apk del curl
+RUN pnpm install --frozen-lockfile
 
 # Stage 5: Runner (final production image)
 
@@ -46,8 +38,10 @@ WORKDIR /app
 COPY --from=prod-dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/apps/problems-service/generated ./apps/problems-service/generated
+COPY --from=builder /app/apps/problems-service/prisma ./apps/problems-service/prisma
 COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3002
 
-CMD ["node", "dist/apps/problems-service/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy --schema=apps/problems-service/prisma/schema.prisma && node dist/apps/problems-service/main.js"]
+

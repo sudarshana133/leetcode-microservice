@@ -61,8 +61,6 @@ services:
     build:
       context: .
       dockerfile: apps/auth-service/Dockerfile
-      args:
-        DATABASE_URL: ${DATABASE_URL}
     container_name: auth-service
     ports:
       - '3001:3001'
@@ -76,8 +74,6 @@ services:
     build:
       context: .
       dockerfile: apps/problems-service/Dockerfile
-      args:
-        DATABASE_URL: ${DATABASE_URL}
     container_name: problems-service
     ports:
       - '3002:3002'
@@ -92,8 +88,6 @@ services:
     build:
       context: .
       dockerfile: apps/submission-service/Dockerfile
-      args:
-        DATABASE_URL: ${DATABASE_URL}
     restart: unless-stopped
     depends_on:
       - submission-db
