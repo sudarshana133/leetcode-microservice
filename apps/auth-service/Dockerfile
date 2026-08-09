@@ -40,9 +40,10 @@ COPY --from=prod-dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/apps/auth-service/generated ./apps/auth-service/generated
 COPY --from=builder /app/apps/auth-service/prisma ./apps/auth-service/prisma
+COPY --from=builder /app/apps/auth-service/prisma.config.ts ./apps/auth-service/prisma.config.ts
 COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3001
 
-CMD ["sh", "-c", "npx prisma migrate deploy --schema=apps/auth-service/prisma/schema.prisma && node dist/apps/auth-service/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy --config=apps/auth-service/prisma.config.ts && node dist/apps/auth-service/main.js"]
 

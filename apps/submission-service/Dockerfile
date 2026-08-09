@@ -40,9 +40,10 @@ COPY --from=prod-dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/apps/submission-service/generated ./apps/submission-service/generated
 COPY --from=builder /app/apps/submission-service/prisma ./apps/submission-service/prisma
+COPY --from=builder /app/apps/submission-service/prisma.config.ts ./apps/submission-service/prisma.config.ts
 COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3003
 
-CMD ["sh", "-c", "npx prisma migrate deploy --schema=apps/submission-service/prisma/schema.prisma && node dist/apps/submission-service/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy --config=apps/submission-service/prisma.config.ts && node dist/apps/submission-service/main.js"]
 

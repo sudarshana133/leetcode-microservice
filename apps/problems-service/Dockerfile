@@ -39,9 +39,10 @@ COPY --from=prod-dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/apps/problems-service/generated ./apps/problems-service/generated
 COPY --from=builder /app/apps/problems-service/prisma ./apps/problems-service/prisma
+COPY --from=builder /app/apps/problems-service/prisma.config.ts ./apps/problems-service/prisma.config.ts
 COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3002
 
-CMD ["sh", "-c", "npx prisma migrate deploy --schema=apps/problems-service/prisma/schema.prisma && node dist/apps/problems-service/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy --config=apps/problems-service/prisma.config.ts && node dist/apps/problems-service/main.js"]
 
