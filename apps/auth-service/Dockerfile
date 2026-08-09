@@ -15,6 +15,10 @@ RUN pnpm install --frozen-lockfile
 # Stage 3: Build the application
 
 FROM base AS builder
+
+ARG DATABASE_URL
+ENV DATABASE_URL=$DATABASE_URL
+
 COPY package.json pnpm-lock.yaml tsconfig.json tsconfig.build.json nest-cli.json ./
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/auth-service ./apps/auth-service

@@ -3,6 +3,8 @@ services:
     build:
       context: ../..
       dockerfile: apps/auth-service/Dockerfile
+      args:
+        DATABASE_URL: ${DATABASE_URL}
     container_name: auth-service
     env_file:
       - ../../apps/auth-service/.env
