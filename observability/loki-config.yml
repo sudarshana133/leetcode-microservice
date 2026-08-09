@@ -7,16 +7,16 @@ common:
   instance_addr: 127.0.0.1
   path_prefix: /loki
 
-  storage:
-    filesystem:
-      chunks_directory: /loki/chunks
-      rules_directory: /loki/rules
+storage:
+  filesystem:
+    chunks_directory: /loki/chunks
+    rules_directory: /loki/rules
 
-  replication_factor: 1
+replication_factor: 1
 
-  ring:
-    kvstore:
-      store: inmemory
+ring:
+  kvstore:
+    store: inmemory
 
 schema_config:
   configs:
@@ -24,7 +24,6 @@ schema_config:
       store: boltdb-shipper
       object_store: filesystem
       schema: v11
-
       index:
         prefix: index_
         period: 24h

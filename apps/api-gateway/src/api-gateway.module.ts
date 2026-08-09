@@ -16,7 +16,6 @@ import { pinoConfig } from '../../../libs/common/src/logger/pino.config';
 import { AsyncContextModule } from '../../../libs/common/src/async-context/async-context.module';
 import { AsyncContextMiddleware } from '../../../libs/common/src/async-context/async-context.middleware';
 import { ShutdownService } from './services/shutdown.service';
-import { ShutDownTestController } from './controllers/shutdown-test.controller';
 
 @Module({
   imports: [
@@ -75,7 +74,6 @@ import { ShutDownTestController } from './controllers/shutdown-test.controller';
     ProblemsController,
     TestCaseController,
     SubmissionsController,
-    ShutDownTestController,
   ],
 
   providers: [

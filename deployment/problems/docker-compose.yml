@@ -1,0 +1,11 @@
+services:
+  problems-service:
+    build:
+      context: ../..
+      dockerfile: apps/problems-service/Dockerfile
+    container_name: problems-service
+    env_file:
+      - ../../apps/problems-service/.env
+    ports:
+      - '3002:3002'
+    restart: unless-stopped

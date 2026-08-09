@@ -7,13 +7,14 @@ discovery.relabel "docker_logs" {
 
   rule {
     source_labels = ["__meta_docker_container_name"]
-    regex = "/(.*)"
-    target_label = "container"
+    regex         = "/(.*)"
+    target_label  = "container"
   }
+
   rule {
     source_labels = ["__meta_docker_container_name"]
-    regex = "/(.*)"
-    target_label = "service"
+    regex         = "/(.*)"
+    target_label  = "service"
   }
 }
 

@@ -1,0 +1,13 @@
+services:
+  submission-service:
+    build:
+      context: ../..
+      dockerfile: apps/submission-service/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ../../apps/submission-service/.env
+    ports:
+      - '3003:3003'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/leetcode-sandbox:/tmp/leetcode-sandbox
