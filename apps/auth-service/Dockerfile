@@ -19,7 +19,9 @@ COPY package.json pnpm-lock.yaml tsconfig.json tsconfig.build.json nest-cli.json
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/auth-service ./apps/auth-service
 COPY libs ./libs
+
 RUN pnpm exec prisma generate --schema=apps/auth-service/prisma/schema.prisma
+RUN pnpm exec prisma migrate deploy --schema=apps/auth-service/prisma/schema.prisma
 RUN pnpm run build auth-service
 
 # Stage 4: Install production dependencies only
@@ -36,12 +38,12 @@ apk del curl
 
 FROM node:22-alpine AS runner
 WORKDIR /app
+
 COPY --from=prod-dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/apps/auth-service/generated ./apps/auth-service/generated
-COPY --from=builder /app/apps/auth-service/prisma ./apps/auth-service/prisma
 COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3001
 
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=apps/auth-service/prisma/schema.prisma && node dist/apps/auth-service/main.js"]
+CMD ["node", "dist/apps/auth-service/main.js"]

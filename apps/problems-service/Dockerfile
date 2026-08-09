@@ -19,7 +19,9 @@ COPY package.json pnpm-lock.yaml tsconfig.json tsconfig.build.json nest-cli.json
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/problems-service ./apps/problems-service
 COPY libs ./libs
+
 RUN pnpm exec prisma generate --schema=apps/problems-service/prisma/schema.prisma
+RUN pnpm exec prisma migrate deploy --schema=apps/problems-service/prisma/schema.prisma
 RUN pnpm run build problems-service
 
 # Stage 4: Install production dependencies only
@@ -36,12 +38,12 @@ apk del curl
 
 FROM node:22-alpine AS runner
 WORKDIR /app
+
 COPY --from=prod-dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/apps/problems-service/generated ./apps/problems-service/generated
-COPY --from=builder /app/apps/problems-service/prisma ./apps/problems-service/prisma
 COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3002
 
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=apps/problems-service/prisma/schema.prisma && node dist/apps/problems-service/main.js"]
+CMD ["node", "dist/apps/problems-service/main.js"]
