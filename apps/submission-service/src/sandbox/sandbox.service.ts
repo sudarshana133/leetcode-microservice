@@ -6,50 +6,26 @@ import { randomUUID } from 'crypto';
 import { LANGUAGE_CONFIG } from './config/language.config';
 import { Language } from 'apps/submission-service/generated/prisma';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 
 @Injectable()
 export class SandboxService {
   constructor(
     @InjectPinoLogger(SandboxService.name)
     private readonly logger: PinoLogger,
+    private readonly asyncContext: AsyncContextService,
   ) {}
 
-  async exectueCode(code: string, language: Language, requestId: string) {
+  async executeCode(code: string, language: Language) {
     const executionId = randomUUID();
     const config = LANGUAGE_CONFIG[language];
     const tempDir = path.join('/tmp/leetcode-sandbox', executionId);
+    const requestId = this.asyncContext.get('requestId');
     const logContext = { requestId, executionId, language };
 
-    this.logger.info(
-      {
-        ...logContext,
-        tempDir,
-        fileName: config.fileName,
-      },
-      'sandbox execution started',
-    );
-
     await fs.mkdir(tempDir, { recursive: true });
-
     const filePath = path.join(tempDir, config.fileName);
-
-    this.logger.debug(
-      {
-        ...logContext,
-        filePath,
-      },
-      'sandbox source file path prepared',
-    );
-
     await fs.writeFile(filePath, code, 'utf-8');
-
-    this.logger.debug(
-      {
-        ...logContext,
-        filePath,
-      },
-      'sandbox source file written',
-    );
 
     try {
       const result = await new Promise<{
@@ -58,22 +34,8 @@ export class SandboxService {
         exitCode: number;
       }>((resolve, reject) => {
         let isSettled = false;
-
         const containerName = `sandbox-${executionId}`;
         const MAX_OUTPUT_SIZE = 1024 * 1024;
-
-        this.logger.debug(
-          {
-            ...logContext,
-            containerName,
-            image: config.image,
-            runCommand: config.runCommand,
-            memory: '128m',
-            cpus: '0.5',
-            maxOutputSize: MAX_OUTPUT_SIZE,
-          },
-          'sandbox docker process starting',
-        );
 
         const dockerProcess = spawn('docker', [
           'run',
@@ -116,16 +78,6 @@ export class SandboxService {
         let stderr = '';
 
         dockerProcess.stdout.on('data', (data) => {
-          this.logger.debug(
-            {
-              ...logContext,
-              containerName,
-              stdoutChunkBytes: data.length,
-              stdoutBytes: stdout.length,
-            },
-            'sandbox stdout chunk received',
-          );
-
           if (stdout.length > MAX_OUTPUT_SIZE) {
             if (isSettled) return;
 
@@ -151,16 +103,6 @@ export class SandboxService {
         });
 
         dockerProcess.stderr.on('data', (data) => {
-          this.logger.debug(
-            {
-              ...logContext,
-              containerName,
-              stderrChunkBytes: data.length,
-              stderrBytes: stderr.length,
-            },
-            'sandbox stderr chunk received',
-          );
-
           stderr += data.toString();
         });
 
@@ -171,15 +113,15 @@ export class SandboxService {
 
           clearTimeout(timeout);
 
-          this.logger.info(
+          this.logger.debug(
             {
               ...logContext,
               containerName,
               exitCode: exitCode ?? 0,
-              stdoutBytes: stdout,
-              stderrBytes: stderr,
+              stdoutBytes: stdout.length,
+              stderrBytes: stderr.length,
             },
-            'sandbox docker process closed',
+            'sandbox execution finished',
           );
 
           resolve({
@@ -217,9 +159,7 @@ export class SandboxService {
 
       return result;
     } finally {
-      this.logger.debug(logContext, 'sandbox cleanup started');
       await fs.rm(tempDir, { recursive: true, force: true });
-      this.logger.debug(logContext, 'sandbox cleanup finished');
     }
   }
 }

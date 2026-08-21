@@ -19,14 +19,13 @@ import { MySubmissionDto } from '../dto/submission-dto/submission.dto';
 
 import { SubmissionService } from '../services/submission.service';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
-import { SubmissionController } from 'apps/submission-service/src/submission.controller';
 import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 
 @Controller('submissions')
 export class SubmissionsController {
   constructor(
     private readonly submissionService: SubmissionService,
-    @InjectPinoLogger(SubmissionController.name)
+    @InjectPinoLogger(SubmissionsController.name)
     private readonly logger: PinoLogger,
     private readonly asyncContext: AsyncContextService,
   ) {}

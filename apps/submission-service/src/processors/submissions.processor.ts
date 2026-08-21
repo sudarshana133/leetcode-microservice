@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SubmissionStatus } from 'apps/submission-service/generated/prisma';
 import { JudgeService } from '../judge/judge.service';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 
 @Processor(QUEUES.SUBMISSION, {
   concurrency: JOBS.PROCESS_SUBMISSION.concurrency,
@@ -13,6 +14,7 @@ export class SubmissionProcessor extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,
     private readonly judgeService: JudgeService,
+    private readonly asyncContext: AsyncContextService,
     @InjectPinoLogger(SubmissionProcessor.name)
     private readonly logger: PinoLogger,
   ) {
@@ -63,26 +65,27 @@ export class SubmissionProcessor extends WorkerHost {
       { requestId, jobId: job.id, submissionId, contestId, userId, email },
       'submission job received',
     );
-    try {
-      await this.judgeService.evaluateSubmission(
-        submissionId,
+    return this.asyncContext.run(
+      {
         requestId,
-        userId,
-        email,
-        contestId,
-        points,
-      );
-      this.logger.info(
-        { requestId, jobId: job.id, submissionId },
-        'submission job finished',
-      );
-    } catch (error) {
-      this.logger.error(
-        { requestId, jobId: job.id, submissionId, error },
-        'submission job processing threw',
-      );
+      },
+      async () => {
+        this.logger.info(
+          {
+            jobId: job.id,
+            submissionId,
+          },
+          'submission job received',
+        );
 
-      throw new Error('Something went wrong!');
-    }
+        await this.judgeService.evaluateSubmission(
+          submissionId,
+          userId,
+          email,
+          contestId,
+          points,
+        );
+      },
+    );
   }
 }
