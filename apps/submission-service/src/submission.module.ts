@@ -9,6 +9,9 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { SERVICES } from '@app/libs/constants/services';
 import { SubmissionProcessor } from './processors/submissions.processor';
 import { JudgeModule } from './judge/judge.module';
+import { LoggerModule } from 'nestjs-pino';
+import { pinoConfig } from '@app/libs/logger/pino.config';
+import { AsyncContextModule } from '@app/libs/async-context/async-context.module';
 
 @Module({
   imports: [
@@ -16,6 +19,10 @@ import { JudgeModule } from './judge/judge.module';
       load: [config],
       isGlobal: true,
       envFilePath: 'apps/submission-service/.env',
+    }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: pinoConfig,
     }),
     ClientsModule.registerAsync([
       {
@@ -33,6 +40,7 @@ import { JudgeModule } from './judge/judge.module';
     PrismaModule,
     QueueModule,
     JudgeModule,
+    AsyncContextModule,
   ],
   controllers: [SubmissionController],
   providers: [SubmissionsService, SubmissionProcessor],

@@ -13,6 +13,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { Problem, TestCase } from '../types/problem.type';
 import { firstValueFrom } from 'rxjs';
 import { PROBLEMS_PATTERNS } from '@app/libs/constants/patterns';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 @Injectable()
 export class JudgeService {
@@ -22,6 +23,8 @@ export class JudgeService {
     private readonly redis: RedisService,
     @Inject(SERVICES.PROBLEM)
     private readonly problemService: ClientProxy,
+    @InjectPinoLogger(JudgeService.name)
+    private readonly logger: PinoLogger,
   ) {}
 
   private async updateScore(
@@ -52,8 +55,9 @@ export class JudgeService {
     }
   }
 
-  private async getProblem(problemId: string) {
+  private async getProblem(problemId: string, requestId: string) {
     try {
+      this.logger.info({ problemId, requestId }, 'getting problem');
       const problem: Problem = await firstValueFrom(
         this.problemService.send(
           { cmd: PROBLEMS_PATTERNS.GET_PROBLEM_BY_ID },
@@ -62,14 +66,20 @@ export class JudgeService {
       );
       return problem;
     } catch {
+      this.logger.error({ problemId, requestId }, 'problem not found');
       throw new NotFoundException('Problem not found');
     }
   }
 
   private async updateSubmission(
     submissionId: string,
+    requestId: string,
     data: Prisma.SubmissionUpdateInput,
   ) {
+    this.logger.info(
+      { submissionId, requestId },
+      `updating submission to status ${data.status}`,
+    );
     await this.prisma.submission.update({
       where: {
         id: submissionId,
@@ -83,6 +93,7 @@ export class JudgeService {
     code: string,
     functionName: string,
     language: Language,
+    requestId: string,
   ): Promise<TestCaseResult> {
     const start = Date.now();
     const finalCode = generateWrapper(
@@ -92,9 +103,11 @@ export class JudgeService {
       testCase.input,
     );
 
+    this.logger.info({ requestId }, 'running code in sandbox');
     const { stderr, stdout, exitCode } = await this.sandboxService.exectueCode(
       finalCode,
       language,
+      requestId,
     );
 
     const runtimeMs = Date.now() - start;
@@ -102,7 +115,21 @@ export class JudgeService {
     let actual;
     try {
       actual = JSON.parse(stdout);
+      this.logger.debug(
+        {
+          requestId,
+          actual,
+        },
+        'parsed sandbox output',
+      );
     } catch (error) {
+      this.logger.error(
+        {
+          requestId,
+          error,
+        },
+        'failed to parse sandbox output',
+      );
       return {
         input: testCase.input,
         status: SubmissionStatus.WRONG_ANSWER,
@@ -116,6 +143,14 @@ export class JudgeService {
     const expected = testCase.expected;
 
     if (exitCode !== 0) {
+      this.logger.error(
+        {
+          requestId,
+          exitCode,
+          stderr,
+        },
+        'sandbox execution failed',
+      );
       return {
         input: testCase.input,
         status: SubmissionStatus.RUNTIME_ERROR,
@@ -127,6 +162,14 @@ export class JudgeService {
     }
 
     if (!isEqual(actual, expected)) {
+      this.logger.error(
+        {
+          requestId,
+          actual,
+          expected,
+        },
+        'sandbox output mismatch',
+      );
       return {
         input: testCase.input,
         status: SubmissionStatus.WRONG_ANSWER,
@@ -137,6 +180,14 @@ export class JudgeService {
       };
     }
 
+    this.logger.info(
+      {
+        requestId,
+        actual,
+        expected,
+      },
+      'sandbox output matched',
+    );
     return {
       input: testCase.input,
       status: SubmissionStatus.ACCEPTED,
@@ -148,6 +199,7 @@ export class JudgeService {
 
   private async checkOutput(
     submissionId: string,
+    requestId: string,
     testCases: TestCase[],
     code: string,
     language: Language,
@@ -161,12 +213,17 @@ export class JudgeService {
     const judgeResults: TestCaseResult[] = [];
     let totalRunTimeMs = 0;
 
+    this.logger.info(
+      { submissionId, requestId, tests: totalTests },
+      'running test cases',
+    );
     for (let i = 0; i < totalTests; i++) {
       const result = await this.runTestCase(
         testCases[i],
         code,
         functionName,
         language,
+        requestId,
       );
       if (
         !testCases[i].isHidden ||
@@ -177,11 +234,19 @@ export class JudgeService {
       totalRunTimeMs += result.runtimeMs ?? 0;
 
       if (result.status !== SubmissionStatus.ACCEPTED) {
+        this.logger.error(
+          {
+            requestId,
+            testIndex: i,
+            status: result.status,
+          },
+          'test case failed',
+        );
         if (contestId && points) {
           const score = calculateScore(totalTests, i, points);
           await this.updateScore(contestId, userId, problemId, score);
         }
-        await this.updateSubmission(submissionId, {
+        await this.updateSubmission(submissionId, requestId, {
           status: result.status,
           passedTests: i,
           totalTests,
@@ -199,7 +264,7 @@ export class JudgeService {
       await this.updateScore(contestId, userId, problemId, score);
     }
 
-    await this.updateSubmission(submissionId, {
+    await this.updateSubmission(submissionId, requestId, {
       status: SubmissionStatus.ACCEPTED,
       totalTests,
       passedTests: totalTests,
@@ -212,10 +277,20 @@ export class JudgeService {
 
   async evaluateSubmission(
     submissionId: string,
+    requestId: string,
     userId: string,
+    email: string,
     contestId?: string,
     points?: number,
   ) {
+    this.logger.info(
+      {
+        requestId,
+        submissionId,
+        email,
+      },
+      'getting submission',
+    );
     const submission = await this.prisma.submission.findUnique({
       where: {
         id: submissionId,
@@ -223,17 +298,19 @@ export class JudgeService {
     });
 
     if (!submission) {
+      this.logger.error({ requestId, submissionId }, 'submission not found');
       throw new NotFoundException('Submission not found');
     }
 
-    await this.updateSubmission(submissionId, {
+    await this.updateSubmission(submissionId, requestId, {
       status: SubmissionStatus.RUNNING,
     });
 
-    const problem = await this.getProblem(submission.problemId);
+    const problem = await this.getProblem(submission.problemId, requestId);
 
     await this.checkOutput(
       submissionId,
+      requestId,
       problem.testCases,
       submission.code,
       submission.language,
