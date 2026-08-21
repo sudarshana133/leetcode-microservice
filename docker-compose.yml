@@ -53,8 +53,8 @@ services:
     container_name: api-gateway
     ports:
       - '3000:3000'
-    volumes:
-      - ./apps/api-gateway/.env.docker:/app/apps/api-gateway/.env
+    env_file:
+      - ./apps/api-gateway/.env.docker
     restart: unless-stopped
 
   auth-service:
@@ -64,8 +64,8 @@ services:
     container_name: auth-service
     ports:
       - '3001:3001'
-    volumes:
-      - ./apps/auth-service/.env.docker:/app/apps/auth-service/.env
+    env_file:
+      - ./apps/auth-service/.env.docker
     restart: unless-stopped
     depends_on:
       - auth-db
@@ -77,9 +77,8 @@ services:
     container_name: problems-service
     ports:
       - '3002:3002'
-
-    volumes:
-      - ./apps/problems-service/.env.docker:/app/apps/problems-service/.env
+    env_file:
+      - ./apps/problems-service/.env.docker
     restart: unless-stopped
     depends_on:
       - problem-db
@@ -92,10 +91,11 @@ services:
     depends_on:
       - submission-db
       - redis
+    env_file:
+      - ./apps/submission-service/.env.docker
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /tmp/leetcode-sandbox:/tmp/leetcode-sandbox
-      - ./apps/submission-service/.env.docker:/app/apps/submission-service/.env
 
 volumes:
   auth_data:
