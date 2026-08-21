@@ -18,10 +18,17 @@ import { SubmitDto } from '../dto/submission-dto/submit.dto';
 import { MySubmissionDto } from '../dto/submission-dto/submission.dto';
 
 import { SubmissionService } from '../services/submission.service';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 
 @Controller('submissions')
 export class SubmissionsController {
-  constructor(private readonly submissionService: SubmissionService) {}
+  constructor(
+    private readonly submissionService: SubmissionService,
+    @InjectPinoLogger(SubmissionsController.name)
+    private readonly logger: PinoLogger,
+    private readonly asyncContext: AsyncContextService,
+  ) {}
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
@@ -29,13 +36,31 @@ export class SubmissionsController {
     @GetCurrentUser() user: JwtPayload,
     @Query() searchDto: SearchDto,
   ): Promise<MySubmissionDto> {
-    return this.submissionService.getMySubmissions(user, searchDto);
+    const requestId = this.asyncContext.get('requestId');
+
+    this.logger.info(
+      {
+        requestId,
+        message: 'getMySubmissions',
+        user: user.username,
+      },
+      'getMySubmissions request',
+    );
+    return this.submissionService.getMySubmissions(user, searchDto, requestId);
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   getSubmission(@GetCurrentUser() user: JwtPayload, @Param('id') id: string) {
-    return this.submissionService.getSubmission(user, id);
+    const requestId = this.asyncContext.get('requestId');
+    this.logger.info(
+      {
+        requestId,
+        message: 'getSubmission',
+      },
+      'getSubmission request',
+    );
+    return this.submissionService.getSubmission(user, id, requestId);
   }
 
   @Post(':slug/submit')
@@ -45,6 +70,14 @@ export class SubmissionsController {
     @Body() submitDto: SubmitDto,
     @GetCurrentUser() user: JwtPayload,
   ) {
-    return this.submissionService.submit(slug, submitDto, user);
+    const requestId = this.asyncContext.get('requestId');
+    this.logger.info(
+      {
+        requestId,
+        message: 'submit',
+      },
+      'submit request',
+    );
+    return this.submissionService.submit(slug, submitDto, user, requestId);
   }
 }
