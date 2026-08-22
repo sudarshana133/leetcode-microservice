@@ -4,6 +4,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 import { SubmissionsService } from './submission.service';
 import { JwtPayload } from './types/jwtPayload.types';
 import { SearchDto } from './dto/search-dto';
+import { SubmitDto } from './dto/submit.dto';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 
@@ -75,11 +76,11 @@ export class SubmissionController {
   }
 
   @MessagePattern({ cmd: SUBMISSIONS_PATTERNS.SUBMIT })
-  async submit(
+  submit(
     @Payload()
     data: {
       slug: string;
-      submitDto: any;
+      submitDto: SubmitDto;
       user: JwtPayload;
       requestId?: string;
     },

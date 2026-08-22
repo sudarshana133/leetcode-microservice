@@ -238,8 +238,8 @@ export class ProblemsService {
     const { input, expected, isHidden } = createTestCase;
     const testCase = await this.prisma.testCase.create({
       data: {
-        input,
-        expected,
+        input: input as Prisma.InputJsonValue,
+        expected: expected as Prisma.InputJsonValue,
         isHidden,
         problemId: problem.id,
       },
@@ -284,8 +284,8 @@ export class ProblemsService {
     }
     const createdTestCases = await this.prisma.testCase.createMany({
       data: testCases.map((testCase) => ({
-        input: testCase.input,
-        expected: testCase.expected,
+        input: testCase.input as Prisma.InputJsonValue,
+        expected: testCase.expected as Prisma.InputJsonValue,
         isHidden: testCase.isHidden,
         problemId: problem.id,
       })),

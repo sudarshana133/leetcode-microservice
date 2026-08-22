@@ -62,7 +62,7 @@ export class JudgeService {
     try {
       this.logger.info({ problemId, requestId }, 'getting problem');
       const problem: Problem = await firstValueFrom(
-        this.problemService.send(
+        this.problemService.send<Problem, string>(
           { cmd: PROBLEMS_PATTERNS.GET_PROBLEM_BY_ID },
           problemId,
         ),
@@ -70,7 +70,11 @@ export class JudgeService {
       return problem;
     } catch (err) {
       this.logger.error(
-        { problemId, requestId, error: err },
+        {
+          problemId,
+          requestId,
+          error: err instanceof Error ? err.message : String(err),
+        },
         'something went wrong while retreving problem',
       );
       throw new NotFoundException('Something went wrong');
@@ -82,9 +86,13 @@ export class JudgeService {
     data: Prisma.SubmissionUpdateInput,
   ) {
     const requestId = this.asyncContext.get('requestId');
+    const statusString =
+      typeof data.status === 'object' && data.status !== null
+        ? JSON.stringify(data.status)
+        : String(data.status ?? '');
     this.logger.info(
       { submissionId, requestId },
-      `updating submission to status ${data.status}`,
+      `updating submission to status ${statusString}`,
     );
     await this.prisma.submission.update({
       where: {
@@ -117,13 +125,13 @@ export class JudgeService {
 
     const runtimeMs = Date.now() - start;
 
-    let actual;
+    let actual: unknown;
     try {
-      actual = JSON.parse(stdout);
+      actual = JSON.parse(stdout) as unknown;
       this.logger.debug(
         {
           requestId,
-          actual,
+          actual: actual as object,
         },
         'parsed sandbox output',
       );
@@ -131,7 +139,7 @@ export class JudgeService {
       this.logger.error(
         {
           requestId,
-          error,
+          error: error instanceof Error ? error.message : String(error),
         },
         'failed to parse sandbox output',
       );
@@ -170,8 +178,8 @@ export class JudgeService {
       this.logger.error(
         {
           requestId,
-          actual,
-          expected,
+          actual: actual as object,
+          expected: expected as object,
         },
         'sandbox output mismatch',
       );

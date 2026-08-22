@@ -37,7 +37,7 @@ export class GetProblemsQueryDto {
   search?: string;
 
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }): unknown => {
     if (value === undefined || value === null) {
       return value;
     }

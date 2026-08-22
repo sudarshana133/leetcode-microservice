@@ -54,25 +54,25 @@ export class ProblemsController {
   @Patch(':slug')
   @Roles(Role.ADMIN)
   @UseGuards(JwtAuthGuard, RoleGuard)
-  async updateProblem(
+  updateProblem(
     @Param('slug') slug: string,
     @Body() updateProblem: UpdateProblemDto,
   ) {
     return firstValueFrom(
       this.problemService
-        .send(
-          { cmd: PROBLEMS_PATTERNS.UPDATE_PROBLEM },
-          { slug, data: updateProblem },
-        )
+        .send<
+          unknown,
+          { slug: string; data: UpdateProblemDto }
+        >({ cmd: PROBLEMS_PATTERNS.UPDATE_PROBLEM }, { slug, data: updateProblem })
         .pipe(catchRpcException()),
     );
   }
 
   @Get('/:slug')
-  async getProblem(@Param('slug') slug: string) {
+  getProblem(@Param('slug') slug: string) {
     return firstValueFrom(
       this.problemService
-        .send({ cmd: PROBLEMS_PATTERNS.GET_PROBLEM }, slug)
+        .send<unknown, string>({ cmd: PROBLEMS_PATTERNS.GET_PROBLEM }, slug)
         .pipe(catchRpcException()),
     );
   }

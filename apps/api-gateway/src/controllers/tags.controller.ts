@@ -27,10 +27,13 @@ export class TagsController {
   ) {}
 
   @Get()
-  async getTags() {
+  getTags() {
     return firstValueFrom(
       this.tagsService
-        .send({ cmd: TAGS_PATTERNS.GET_TAGS }, {})
+        .send<
+          unknown,
+          Record<string, never>
+        >({ cmd: TAGS_PATTERNS.GET_TAGS }, {})
         .pipe(catchRpcException()),
     );
   }

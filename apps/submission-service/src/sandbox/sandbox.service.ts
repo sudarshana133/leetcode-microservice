@@ -99,11 +99,11 @@ export class SandboxService {
             return;
           }
 
-          stdout += data.toString();
+          stdout += (data as Buffer | string).toString();
         });
 
-        dockerProcess.stderr.on('data', (data) => {
-          stderr += data.toString();
+        dockerProcess.stderr.on('data', (data: unknown) => {
+          stderr += (data as Buffer | string).toString();
         });
 
         dockerProcess.on('close', (exitCode) => {
