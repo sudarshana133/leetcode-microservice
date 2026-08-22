@@ -15,7 +15,8 @@
     "start:prod": "node dist/apps/leetcode-microservices-api/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "prisma:generate": "pnpm exec prisma generate --schema=apps/auth-service/prisma/schema.prisma && pnpm exec prisma generate --schema=apps/problems-service/prisma/schema.prisma && pnpm exec prisma generate --schema=apps/submission-service/prisma/schema.prisma"
   },
   "dependencies": {
     "@bull-board/api": "^8.0.2",
