@@ -98,10 +98,10 @@ export class SubmissionsService {
           totalPages: Math.ceil(total / limit),
         },
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       throw new RpcException({
         statusCode: HttpStatus.NOT_FOUND,
-        message: err?.message || 'Submission not found',
+        message: err instanceof Error ? err.message : 'Submission not found',
       });
     }
   }
@@ -168,7 +168,8 @@ export class SubmissionsService {
         message: 'Forbidden',
       });
     }
-    const { userId, ...result } = submission;
+    const result = { ...submission };
+    delete (result as { userId?: string }).userId;
     this.logger.info(
       {
         requestId,

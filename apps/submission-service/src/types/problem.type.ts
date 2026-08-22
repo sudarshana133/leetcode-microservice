@@ -1,7 +1,7 @@
 export interface TestCase {
   id: string;
-  input: any;
-  expected: any;
+  input: unknown;
+  expected: unknown;
   isHidden: boolean;
   problemId: string;
   createdAt: string;
@@ -13,8 +13,8 @@ export interface Problem {
   slug: string;
   description: string;
   difficulty: string;
-  examples: any;
-  constraints: any;
+  examples: unknown;
+  constraints: unknown;
   starterCodes: {
     PYTHON: string;
     JAVASCRIPT: string;

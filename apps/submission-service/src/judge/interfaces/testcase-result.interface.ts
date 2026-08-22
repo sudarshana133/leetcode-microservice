@@ -1,10 +1,10 @@
 import { SubmissionStatus } from 'apps/submission-service/generated/prisma';
 
 export interface TestCaseResult {
-  input: any;
+  input: unknown;
   status: SubmissionStatus;
-  actual: string;
-  expected: any;
+  actual: unknown;
+  expected: unknown;
   runtimeMs?: number;
   stderr?: string;
 }

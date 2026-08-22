@@ -2,10 +2,10 @@ import { IsBoolean, IsDefined } from 'class-validator';
 
 export class CreateTestCaseDto {
   @IsDefined()
-  input: any;
+  input: unknown;
 
   @IsDefined()
-  expected: any;
+  expected: unknown;
 
   @IsBoolean()
   isHidden: boolean;

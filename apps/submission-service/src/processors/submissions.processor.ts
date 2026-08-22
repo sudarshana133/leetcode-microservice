@@ -7,6 +7,15 @@ import { JudgeService } from '../judge/judge.service';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 
+export interface SubmissionJobData {
+  submissionId: string;
+  requestId: string;
+  userId: string;
+  email: string;
+  contestId?: string;
+  points?: number;
+}
+
 @Processor(QUEUES.SUBMISSION, {
   concurrency: JOBS.PROCESS_SUBMISSION.concurrency,
 })
@@ -22,7 +31,7 @@ export class SubmissionProcessor extends WorkerHost {
   }
 
   @OnWorkerEvent('completed')
-  onCompleted(job: Job) {
+  onCompleted(job: Job<SubmissionJobData>) {
     const { submissionId, requestId } = job.data;
 
     this.logger.info(
@@ -32,7 +41,7 @@ export class SubmissionProcessor extends WorkerHost {
   }
 
   @OnWorkerEvent('failed')
-  async onFailed(job: Job, error: Error) {
+  async onFailed(job: Job<SubmissionJobData>, error: Error) {
     const { submissionId, requestId, contestId, email } = job.data;
     const logContext = {
       requestId,
@@ -57,7 +66,7 @@ export class SubmissionProcessor extends WorkerHost {
     }
   }
 
-  async process(job: Job): Promise<any> {
+  async process(job: Job<SubmissionJobData>): Promise<void> {
     const { submissionId, contestId, userId, points, requestId, email } =
       job.data;
 
