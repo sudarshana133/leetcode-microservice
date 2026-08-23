@@ -1,8 +1,6 @@
 services:
   gateway-1: &api-gateway
-    build:
-      context: ../..
-      dockerfile: apps/api-gateway/Dockerfile
+    image: ghcr.io/sudarshana133/leetcode-api-gateway:${IMAGE_TAG:?IMAGE_TAG not set}
     env_file:
       - ../../apps/api-gateway/.env
     restart: unless-stopped

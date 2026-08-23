@@ -1,8 +1,6 @@
 services:
   problems-service:
-    build:
-      context: ../..
-      dockerfile: apps/problems-service/Dockerfile
+    image: ghcr.io/sudarshana133/leetcode-problems-service:${IMAGE_TAG:?IMAGE_TAG not set}
     container_name: problems-service
     env_file:
       - ../../apps/problems-service/.env

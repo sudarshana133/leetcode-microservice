@@ -1,8 +1,6 @@
 services:
   submission-service:
-    build:
-      context: ../..
-      dockerfile: apps/submission-service/Dockerfile
+    image: ghcr.io/sudarshana133/leetcode-submission-service:${IMAGE_TAG:?IMAGE_TAG not set}
     restart: unless-stopped
     env_file:
       - ../../apps/submission-service/.env
