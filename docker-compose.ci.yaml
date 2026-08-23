@@ -1,0 +1,24 @@
+services:
+  api-gateway:
+    image: leetcode-api-gateway:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+
+  auth-service:
+    image: leetcode-auth-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+
+  problems-service:
+    image: leetcode-problems-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/problems-service/Dockerfile
+
+  submission-service:
+    image: leetcode-submission-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/submission-service/Dockerfile
