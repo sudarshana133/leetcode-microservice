@@ -3,7 +3,7 @@ services:
     image: ghcr.io/sudarshana133/leetcode-auth-service:${IMAGE_TAG:?IMAGE_TAG not set}
     container_name: auth-service
     env_file:
-      - ../../apps/auth-service/.env
+      - .env
     ports:
       - '3001:3001'
     restart: unless-stopped

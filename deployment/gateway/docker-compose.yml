@@ -2,7 +2,7 @@ services:
   gateway-1: &api-gateway
     image: ghcr.io/sudarshana133/leetcode-api-gateway:${IMAGE_TAG:?IMAGE_TAG not set}
     env_file:
-      - ../../apps/api-gateway/.env
+      - .env
     restart: unless-stopped
     stop_grace_period: 30s
     networks:

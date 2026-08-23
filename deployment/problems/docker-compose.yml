@@ -3,7 +3,7 @@ services:
     image: ghcr.io/sudarshana133/leetcode-problems-service:${IMAGE_TAG:?IMAGE_TAG not set}
     container_name: problems-service
     env_file:
-      - ../../apps/problems-service/.env
+      - .env
     ports:
       - '3002:3002'
     restart: unless-stopped

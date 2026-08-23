@@ -3,7 +3,7 @@ services:
     image: ghcr.io/sudarshana133/leetcode-submission-service:${IMAGE_TAG:?IMAGE_TAG not set}
     restart: unless-stopped
     env_file:
-      - ../../apps/submission-service/.env
+      - .env
     ports:
       - '3003:3003'
     volumes:
