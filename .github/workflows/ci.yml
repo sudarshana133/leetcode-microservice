@@ -146,7 +146,7 @@ jobs:
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          ssh-keyscan -H submissions-service >> ~/.ssh/known_hosts
+          ssh-keyscan -H submission-service >> ~/.ssh/known_hosts
 
           ssh \
             -i ~/.ssh/deploy_key \
