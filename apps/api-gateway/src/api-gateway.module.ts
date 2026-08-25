@@ -16,6 +16,7 @@ import { pinoConfig } from '../../../libs/common/src/logger/pino.config';
 import { AsyncContextModule } from '../../../libs/common/src/async-context/async-context.module';
 import { AsyncContextMiddleware } from '../../../libs/common/src/async-context/async-context.middleware';
 import { ShutdownService } from './services/shutdown.service';
+import { RequestTrackingMiddleware } from '../middlewares/request-tracking.middleware';
 
 @Module({
   imports: [
@@ -85,6 +86,8 @@ import { ShutdownService } from './services/shutdown.service';
 })
 export class ApiGatewayModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(AsyncContextMiddleware).forRoutes('*');
+    consumer
+      .apply(AsyncContextMiddleware, RequestTrackingMiddleware)
+      .forRoutes('*');
   }
 }
