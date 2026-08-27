@@ -8,13 +8,19 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
 
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.TCP,
-    options: {
-      host: configService.get<string>('SUBMISSION_SERVICE_HOST'),
-      port: configService.get<number>('SUBMISSION_SERVICE_PORT'),
+  app.enableShutdownHooks();
+  app.connectMicroservice<MicroserviceOptions>(
+    {
+      transport: Transport.TCP,
+      options: {
+        host: configService.get<string>('SUBMISSION_SERVICE_HOST'),
+        port: configService.get<number>('SUBMISSION_SERVICE_PORT'),
+      },
     },
-  });
+    {
+      inheritAppConfig: true,
+    },
+  );
 
   await app.startAllMicroservices();
 
@@ -27,4 +33,4 @@ async function bootstrap() {
   console.log(`Submission service http service listening on port ${httpPort}`);
 }
 
-bootstrap();
+void bootstrap();

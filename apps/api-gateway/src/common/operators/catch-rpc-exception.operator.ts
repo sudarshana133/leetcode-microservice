@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { catchError, MonoTypeOperatorFunction, throwError } from 'rxjs';
@@ -39,6 +40,9 @@ export function catchRpcException<T>(): MonoTypeOperatorFunction<T> {
 
       case 409:
         return throwError(() => new ConflictException(message));
+
+      case 503:
+        return throwError(() => new ServiceUnavailableException(message));
 
       default:
         return throwError(() => new InternalServerErrorException(message));

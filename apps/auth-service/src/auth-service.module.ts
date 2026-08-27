@@ -8,6 +8,7 @@ import { AuthController } from './auth.controller';
 import { LoggerModule } from 'nestjs-pino';
 import { pinoConfig } from '@app/libs/logger/pino.config';
 import { AsyncContextModule } from '@app/libs/async-context/async-context.module';
+import { ShutdownModule } from '@app/libs/shutdown/shutdown.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { AsyncContextModule } from '@app/libs/async-context/async-context.module
     }),
     PrismaModule,
     AsyncContextModule,
+    ShutdownModule,
   ],
   controllers: [AuthController],
   providers: [AuthService],
