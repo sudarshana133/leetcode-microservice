@@ -4,21 +4,25 @@ services:
     build:
       context: .
       dockerfile: apps/api-gateway/Dockerfile
+    stop_grace_period: 40s
 
   auth-service:
     image: ghcr.io/${IMAGE_OWNER}/leetcode-auth-service:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: apps/auth-service/Dockerfile
+    stop_grace_period: 40s
 
   problems-service:
     image: ghcr.io/${IMAGE_OWNER}/leetcode-problems-service:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: apps/problems-service/Dockerfile
+    stop_grace_period: 40s
 
   submission-service:
     image: ghcr.io/${IMAGE_OWNER}/leetcode-submission-service:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: apps/submission-service/Dockerfile
+    stop_grace_period: 60s
