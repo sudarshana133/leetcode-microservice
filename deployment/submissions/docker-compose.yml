@@ -9,3 +9,4 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /tmp/leetcode-sandbox:/tmp/leetcode-sandbox
+    stop_grace_period: 60s
