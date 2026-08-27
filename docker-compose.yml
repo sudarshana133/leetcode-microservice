@@ -56,6 +56,7 @@ services:
     env_file:
       - ./apps/api-gateway/.env.docker
     restart: unless-stopped
+    stop_grace_period: 40s
 
   auth-service:
     build:
@@ -69,6 +70,7 @@ services:
     restart: unless-stopped
     depends_on:
       - auth-db
+    stop_grace_period: 40s
 
   problems-service:
     build:
@@ -82,6 +84,7 @@ services:
     restart: unless-stopped
     depends_on:
       - problem-db
+    stop_grace_period: 40s
 
   submission-service:
     build:
@@ -97,6 +100,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /tmp/leetcode-sandbox:/tmp/leetcode-sandbox
+    stop_grace_period: 60s
 
 volumes:
   auth_data:
