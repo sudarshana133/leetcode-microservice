@@ -21,6 +21,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/problems-service ./apps/problems-service
 COPY libs ./libs
 
+RUN pnpm prisma generate --config=apps/problems-service/prisma.config.ts
 RUN pnpm run build:problems-service
 
 # Stage 4: Install dependencies for production (including Prisma CLI)

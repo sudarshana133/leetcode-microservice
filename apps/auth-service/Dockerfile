@@ -20,6 +20,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/auth-service ./apps/auth-service
 COPY libs ./libs
 
+RUN pnpm prisma generate --config=apps/auth-service/prisma.config.ts
 RUN pnpm run build:auth-service
 
 # Stage 4: Install production dependencies

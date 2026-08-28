@@ -21,6 +21,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/submission-service ./apps/submission-service
 COPY libs ./libs
 
+RUN pnpm prisma generate --config=apps/submission-service/prisma.config.ts
 RUN pnpm run build:submission-service
 
 # Stage 4: Install dependencies for production (including Prisma CLI)
