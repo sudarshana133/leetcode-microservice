@@ -20,14 +20,13 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/auth-service ./apps/auth-service
 COPY libs ./libs
 
-RUN pnpm exec prisma generate --schema=apps/auth-service/prisma/schema.prisma
 RUN pnpm run build:auth-service
 
 # Stage 4: Install production dependencies
 
 FROM base AS prod-dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --prod --no-optional --frozen-lockfile
 
 # Stage 5: Runner
 FROM node:24-alpine AS runner
@@ -42,4 +41,4 @@ COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3001
 
-CMD ["sh", "-c", "npx prisma migrate deploy --config=apps/auth-service/prisma.config.ts && node dist/apps/auth-service/main.js"]
+CMD ["sh", "-c", "node dist/apps/auth-service/main.js"]

@@ -21,14 +21,13 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/submission-service ./apps/submission-service
 COPY libs ./libs
 
-RUN pnpm exec prisma generate --schema=apps/submission-service/prisma/schema.prisma
 RUN pnpm run build:submission-service
 
 # Stage 4: Install dependencies for production (including Prisma CLI)
 
 FROM base AS prod-dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --prod --no-optional --frozen-lockfile
 
 # Stage 5: Runner (final production image)
 
@@ -45,4 +44,4 @@ COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3003
 
-CMD ["sh", "-c", "npx prisma migrate deploy --config=apps/submission-service/prisma.config.ts && node dist/apps/submission-service/main.js"]
+CMD ["sh", "-c", "node dist/apps/submission-service/main.js"]

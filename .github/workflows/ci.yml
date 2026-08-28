@@ -42,6 +42,24 @@ jobs:
       - name: Type check
         run: pnpm check-types
 
+  database-migration:
+    name: Migrate deployment databases
+    runs-on: ubuntu-latest
+    needs: ci
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy all Databases
+        env:
+          AUTH_DB_URL: ${{ secrets.AUTH_DB_URL }}
+          PROBLEMS_DB_URL: ${{ secrets.PROBLEMS_DB_URL }}
+          SUBMISSION_DB_URL: ${{ secrets.SUBMISSION_DB_URL }}
+        run: |
+          DATABASE_URL="$AUTH_DB_URL" pnpm prisma migrate deploy --config=apps/auth-service/prisma.config.ts
+          DATABASE_URL="$PROBLEMS_DB_URL" pnpm prisma migrate deploy --config=apps/problems-service/prisma.config.ts
+          DATABASE_URL="$SUBMISSION_DB_URL" pnpm prisma migrate deploy --config=apps/submission-service/prisma.config.ts
+
   docker:
     name: Docker build and push
     runs-on: ubuntu-latest
