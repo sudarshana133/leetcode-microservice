@@ -42,15 +42,8 @@ jobs:
       - name: Type check
         run: pnpm check-types
 
-  database-migration:
-    name: Migrate deployment databases
-    runs-on: ubuntu-latest
-    needs: ci
-
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    steps:
       - name: Deploy all Databases
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           AUTH_DB_URL: ${{ secrets.AUTH_DB_URL }}
           PROBLEMS_DB_URL: ${{ secrets.PROBLEMS_DB_URL }}
