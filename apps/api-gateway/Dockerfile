@@ -8,7 +8,7 @@ WORKDIR /app
 # Stage 2: Install all dependencies (development + production)
 FROM base AS dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Stage 3: Build the application
 FROM base AS builder
@@ -21,7 +21,7 @@ RUN pnpm run build:api-gateway
 # Stage 4: Install production dependencies only
 FROM base AS prod-dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --prod --no-optional --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --no-optional --frozen-lockfile
 RUN apk add --no-cache curl && \
     curl -sf https://gobinaries.com/tj/node-prune | sh && \
     node-prune && \
