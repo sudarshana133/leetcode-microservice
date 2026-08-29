@@ -150,4 +150,5 @@ jobs:
             -i ~/.ssh/deploy_key \
             -o IdentitiesOnly=yes \
             sudarshanavsharma@${{ matrix.host }} \
-            "cd ~/leetcode-microservice/${{ matrix.path }} && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d"
+            "cd ~/leetcode-microservice/${{ matrix.path }} && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d && \
+            docker image prune -af"
