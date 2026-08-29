@@ -99,9 +99,16 @@ export class SubmissionsService {
         },
       };
     } catch (err: unknown) {
+      this.logger.error(
+        {
+          requestId,
+          error: err,
+        },
+        'Get My submissions failed',
+      );
       throw new RpcException({
         statusCode: HttpStatus.NOT_FOUND,
-        message: err instanceof Error ? err.message : 'Submission not found',
+        message: 'Something went wrong',
       });
     }
   }
