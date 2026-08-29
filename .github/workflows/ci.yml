@@ -81,6 +81,8 @@ jobs:
           docker buildx bake \
             -f docker-compose.ci.yaml \
             --set='*.platform=linux/arm64' \
+            --set='*.cache-from=type=gha' \
+            --set='*.cache-to=type=gha,mode=max' \
             --push
 
       - name: Build Docker images
@@ -92,6 +94,8 @@ jobs:
           docker buildx bake \
             -f docker-compose.ci.yaml \
             --set='*.platform=linux/arm64'
+            --set='*.cache-from=type=gha' \
+            --set='*.cache-to=type=gha,mode=max'
 
   deploy:
     name: Deploy ${{ matrix.service }}
