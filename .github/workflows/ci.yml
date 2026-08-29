@@ -94,11 +94,31 @@ jobs:
             --set='*.platform=linux/arm64'
 
   deploy:
-    name: Deploy Services
+    name: Deploy ${{ matrix.service }}
     runs-on: ubuntu-latest
     needs: docker
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - service: api-gateway
+            host: gateway-vm
+            path: deployment/gateway
+
+          - service: auth
+            host: auth-service
+            path: deployment/auth
+
+          - service: problems
+            host: problems-service
+            path: deployment/problems
+
+          - service: submissions
+            host: submission-service
+            path: deployment/submissions
 
     steps:
       - name: Connect to tailscale
@@ -117,50 +137,13 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-      - name: Deploy Api gateway
+      - name: Deploy service
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          ssh-keyscan -H gateway-vm >> ~/.ssh/known_hosts
-
+          ssh-keyscan -H "${{ matrix.host }}" >> ~/.ssh/known_hosts
           ssh \
             -i ~/.ssh/deploy_key \
             -o IdentitiesOnly=yes \
-            sudarshanavsharma@gateway-vm \
-            "cd ~/leetcode-microservice/deployment/gateway && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d"
-
-      - name: Deploy auth service
-        env:
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          ssh-keyscan -H auth-service >> ~/.ssh/known_hosts
-
-          ssh \
-            -i ~/.ssh/deploy_key \
-            -o IdentitiesOnly=yes \
-            sudarshanavsharma@auth-service \
-            "cd ~/leetcode-microservice/deployment/auth && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d"
-
-      - name: Deploy problems service
-        env:
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          ssh-keyscan -H problems-service >> ~/.ssh/known_hosts
-
-          ssh \
-            -i ~/.ssh/deploy_key \
-            -o IdentitiesOnly=yes \
-            sudarshanavsharma@problems-service \
-            "cd ~/leetcode-microservice/deployment/problems && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d"
-
-      - name: Deploy submissions service
-        env:
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          ssh-keyscan -H submission-service >> ~/.ssh/known_hosts
-
-          ssh \
-            -i ~/.ssh/deploy_key \
-            -o IdentitiesOnly=yes \
-            sudarshanavsharma@submission-service \
-            "cd ~/leetcode-microservice/deployment/submissions && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d"
+            sudarshanavsharma@${{ matrix.host }} \
+            "cd ~/leetcode-microservice/${{ matrix.path }} && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d"
