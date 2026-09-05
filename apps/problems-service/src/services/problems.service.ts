@@ -4,14 +4,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CreateProblemDto } from './dto/create-problem.dto';
-import { UpdateProblemDto } from './dto/update-problem.dto';
-import { GetProblemsQueryDto } from './dto/get-problems-query.dto';
-import { PrismaService } from './prisma/prisma.service';
-import { CreateTestCaseDto } from './dto/create-testcase.dto';
-import { Prisma } from '../generated/prisma';
+import { CreateProblemDto } from '../dto/create-problem.dto';
+import { UpdateProblemDto } from '../dto/update-problem.dto';
+import { GetProblemsQueryDto } from '../dto/get-problems-query.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateTestCaseDto } from '../dto/create-testcase.dto';
+import { Prisma } from '../../generated/prisma';
 import { RpcException } from '@nestjs/microservices';
-import { UpdateTestCaseDto } from './dto/update-testcase.dto';
+import { UpdateTestCaseDto } from '../dto/update-testcase.dto';
 
 @Injectable()
 export class ProblemsService {

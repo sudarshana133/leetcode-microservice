@@ -1,12 +1,12 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { LoginDto } from './dto/login.dto';
-import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import type { RefreshTokenPayload } from './types/refreshPayload.type';
+import { LoginDto } from '../dto/login.dto';
+import { RegisterDto } from '../dto/register.dto';
+import type { RefreshTokenPayload } from '../types/refreshPayload.type';
 import { AUTH_PATTERNS } from '@app/libs/constants/patterns';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { AsyncContextService } from '@app/libs/async-context/async-context.service';
+import { AuthService } from '../services/auth.service';
 
 @Controller()
 export class AuthController {

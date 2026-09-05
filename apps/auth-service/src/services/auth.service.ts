@@ -1,13 +1,13 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from '../dto/register.dto';
+import { LoginDto } from '../dto/login.dto';
 import bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
-import { PrismaService } from './prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { RpcException } from '@nestjs/microservices';
-import { Role } from '../generated/prisma';
+import { Role } from '../../generated/prisma';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 

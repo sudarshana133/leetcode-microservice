@@ -17,6 +17,10 @@ import { AsyncContextModule } from '../../../libs/common/src/async-context/async
 import { AsyncContextMiddleware } from '../../../libs/common/src/async-context/async-context.middleware';
 import { ShutdownService } from './services/shutdown.service';
 import { RequestTrackingMiddleware } from '../middlewares/request-tracking.middleware';
+import { HealthController } from './controllers/health.controller';
+import { AuthHealthController } from './controllers/auth-health.controller';
+import { ProblemsHealthController } from './controllers/problems-health.controller';
+import { SubmissionHealthController } from './controllers/submission-health.controller';
 
 @Module({
   imports: [
@@ -75,6 +79,10 @@ import { RequestTrackingMiddleware } from '../middlewares/request-tracking.middl
     ProblemsController,
     TestCaseController,
     SubmissionsController,
+    HealthController,
+    AuthHealthController,
+    ProblemsHealthController,
+    SubmissionHealthController,
   ],
 
   providers: [

@@ -16,6 +16,12 @@ import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
           host: config.get<string>('REDIS_HOST'),
           port: config.get<number>('REDIS_PORT'),
           password: config.get<string>('REDIS_PASSWORD'),
+          retryStrategy: (times) => {
+            if (times > 3) {
+              return null;
+            }
+            return Math.min(times * 200, 2000);
+          },
         },
       }),
     }),
