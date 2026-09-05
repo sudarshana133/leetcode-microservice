@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import config from './config';
 import { PrismaModule } from './prisma/prisma.module';
-import { SubmissionController } from './submission.controller';
-import { SubmissionsService } from './submission.service';
+import { SubmissionController } from './controllers/submission.controller';
+import { SubmissionsService } from './services/submission.service';
 import { QueueModule } from '@app/libs/queue/queue.module';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { SERVICES } from '@app/libs/constants/services';
@@ -13,6 +13,8 @@ import { LoggerModule } from 'nestjs-pino';
 import { pinoConfig } from '@app/libs/logger/pino.config';
 import { AsyncContextModule } from '@app/libs/async-context/async-context.module';
 import { ShutdownModule } from '@app/libs/shutdown/shutdown.module';
+import { HealthController } from './controllers/health.controller';
+import { HealthService } from './services/health.service';
 
 @Module({
   imports: [
@@ -44,7 +46,7 @@ import { ShutdownModule } from '@app/libs/shutdown/shutdown.module';
     AsyncContextModule,
     ShutdownModule,
   ],
-  controllers: [SubmissionController],
-  providers: [SubmissionsService, SubmissionProcessor],
+  controllers: [SubmissionController, HealthController],
+  providers: [SubmissionsService, SubmissionProcessor, HealthService],
 })
 export class SubmissionServiceModule {}

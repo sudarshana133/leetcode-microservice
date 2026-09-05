@@ -1,5 +1,5 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { JOBS, QUEUES } from '../constants/queue.constants';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
@@ -10,7 +10,7 @@ type SubmissionJobData = {
 };
 
 @Injectable()
-export class QueueService {
+export class QueueService implements OnModuleInit {
   constructor(
     @InjectQueue(QUEUES.SUBMISSION)
     private readonly submissionQueue: Queue,
@@ -18,6 +18,11 @@ export class QueueService {
     private readonly logger: PinoLogger,
   ) {}
 
+  onModuleInit() {
+    this.submissionQueue.on('error', (error) => {
+      this.logger.error({ error }, 'Bullmq queue connection error');
+    });
+  }
   async addSubmissionJob<T extends SubmissionJobData>(data: T) {
     const { name, maxAttempts, backoffType, delay } = JOBS.PROCESS_SUBMISSION;
 

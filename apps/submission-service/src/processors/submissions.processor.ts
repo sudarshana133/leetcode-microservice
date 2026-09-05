@@ -30,6 +30,11 @@ export class SubmissionProcessor extends WorkerHost {
     super();
   }
 
+  @OnWorkerEvent('error')
+  onError(error: Error) {
+    this.logger.error({ error }, 'Bullmq worker error');
+  }
+
   @OnWorkerEvent('completed')
   onCompleted(job: Job<SubmissionJobData>) {
     const { submissionId, requestId } = job.data;
