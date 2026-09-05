@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
 
 @Injectable()
-export class RedisService {
+export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly redisClient: Redis;
 
   constructor(private readonly config: ConfigService) {
@@ -11,7 +11,46 @@ export class RedisService {
       host: config.get<string>('REDIS_HOST'),
       port: config.get<number>('REDIS_PORT'),
       password: config.get<string>('REDIS_PASSWORD'),
+      lazyConnect: true,
+      retryStrategy: (attempt: number) => {
+        const delay = Math.min(1000 * 2 ** (attempt - 1), 20_000);
+        const jitter = Math.floor(Math.random() * 250);
+
+        return delay + jitter;
+      },
+      maxRetriesPerRequest: 1,
+      enableOfflineQueue: false,
     });
+
+    this.redisClient.on('error', (error) => {
+      console.error('Redis client connection error', error);
+    });
+  }
+
+  async onModuleInit() {
+    console.log('Connecting to Redis...');
+
+    try {
+      await this.redisClient.connect();
+      await this.redisClient.ping();
+
+      console.log('Connected to Redis.');
+    } catch (error) {
+      console.error('Failed to connect to Redis.');
+      throw error;
+    }
+  }
+
+  async onModuleDestroy() {
+    console.log('Disconnecting from Redis...');
+
+    if (this.redisClient.status === 'ready') {
+      await this.redisClient.quit();
+    } else {
+      this.redisClient.disconnect();
+    }
+
+    console.log('Disconnected from Redis');
   }
 
   async set(key: string, value: string) {
@@ -57,5 +96,9 @@ export class RedisService {
       });
     }
     return formatted;
+  }
+
+  async ping() {
+    return await this.redisClient.ping();
   }
 }

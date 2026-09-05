@@ -1,12 +1,12 @@
 import { PROBLEMS_PATTERNS } from '@app/libs/constants/patterns';
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { CreateProblemDto } from './dto/create-problem.dto';
-import { ProblemsService } from './problems.service';
-import { GetProblemsQueryDto } from './dto/get-problems-query.dto';
-import { UpdateProblemDto } from './dto/update-problem.dto';
-import { CreateTestCaseDto } from './dto/create-testcase.dto';
-import { UpdateTestCaseDto } from './dto/update-testcase.dto';
+import { CreateProblemDto } from '../dto/create-problem.dto';
+import { ProblemsService } from '../services/problems.service';
+import { GetProblemsQueryDto } from '../dto/get-problems-query.dto';
+import { UpdateProblemDto } from '../dto/update-problem.dto';
+import { CreateTestCaseDto } from '../dto/create-testcase.dto';
+import { UpdateTestCaseDto } from '../dto/update-testcase.dto';
 
 @Controller()
 export class ProblemController {

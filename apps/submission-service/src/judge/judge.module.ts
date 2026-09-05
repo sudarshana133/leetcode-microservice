@@ -30,6 +30,6 @@ import { ConfigService } from '@nestjs/config';
 
   providers: [JudgeService],
 
-  exports: [JudgeService],
+  exports: [JudgeService, RedisModule],
 })
 export class JudgeModule {}

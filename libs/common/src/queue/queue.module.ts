@@ -16,6 +16,11 @@ import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
           host: config.get<string>('REDIS_HOST'),
           port: config.get<number>('REDIS_PORT'),
           password: config.get<string>('REDIS_PASSWORD'),
+          retryStrategy: function (times: number) {
+            return Math.max(Math.min(Math.exp(times), 20000), 1000);
+          },
+          maxRetriesPerRequest: null,
+          enableOfflineQueue: true,
         },
       }),
     }),

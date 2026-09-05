@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { PrismaService } from './prisma/prisma.service';
-import { CreateTagDto } from './dto/create-tag.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateTagDto } from '../dto/create-tag.dto';
 import { RpcException } from '@nestjs/microservices';
 
 @Injectable()

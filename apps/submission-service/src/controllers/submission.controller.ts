@@ -1,10 +1,10 @@
 import { SUBMISSIONS_PATTERNS } from '@app/libs/constants/patterns';
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { SubmissionsService } from './submission.service';
-import { JwtPayload } from './types/jwtPayload.types';
-import { SearchDto } from './dto/search-dto';
-import { SubmitDto } from './dto/submit.dto';
+import { SubmissionsService } from '../services/submission.service';
+import { JwtPayload } from '../types/jwtPayload.types';
+import { SearchDto } from '../dto/search-dto';
+import { SubmitDto } from '../dto/submit.dto';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { AsyncContextService } from '@app/libs/async-context/async-context.service';
 

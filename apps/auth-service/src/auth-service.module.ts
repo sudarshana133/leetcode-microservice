@@ -1,14 +1,16 @@
 import { Module } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { AuthService } from './services/auth.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import config from '../config';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from './prisma/prisma.module';
-import { AuthController } from './auth.controller';
+import { AuthController } from './controllers/auth.controller';
 import { LoggerModule } from 'nestjs-pino';
 import { pinoConfig } from '@app/libs/logger/pino.config';
 import { AsyncContextModule } from '@app/libs/async-context/async-context.module';
 import { ShutdownModule } from '@app/libs/shutdown/shutdown.module';
+import { HealthController } from './controllers/health.controller';
+import { HealthService } from './services/health.service';
 
 @Module({
   imports: [
@@ -36,7 +38,7 @@ import { ShutdownModule } from '@app/libs/shutdown/shutdown.module';
     AsyncContextModule,
     ShutdownModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService],
+  controllers: [AuthController, HealthController],
+  providers: [AuthService, HealthService],
 })
 export class AuthServiceModule {}

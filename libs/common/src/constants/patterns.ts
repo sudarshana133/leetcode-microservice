@@ -4,6 +4,8 @@ export const AUTH_PATTERNS = {
   AUTH_REFRESH: 'auth.refresh',
   AUTH_LOGOUT: 'auth.logout',
   AUTH_LOGOUT_ALL: 'auth.logout-all',
+  AUTH_HEALTH_LIVE: 'auth.live',
+  AUTH_HEALTH_READY: 'auth.ready',
 } as const;
 
 export const PROBLEMS_PATTERNS = {
@@ -19,6 +21,8 @@ export const PROBLEMS_PATTERNS = {
   BULK_CREATE_TESTCASES: 'problems.bulk-create-testcases',
   UPDATE_TESTCASE: 'problems.update-testcase',
   DELETE_TESTCASE: 'problems.delete-testcase',
+  PROBLEM_HEALTH_LIVE: 'problems.live',
+  PROBLEM_HEALTH_READY: 'problems.ready',
 } as const;
 
 export const TAGS_PATTERNS = {
@@ -32,4 +36,6 @@ export const SUBMISSIONS_PATTERNS = {
   GET_MY_SUBMISSIONS: 'submissions.get-my-submissions',
   GET_SUBMISSION: 'submissions.get-submission',
   SUBMIT: 'submissions.submit',
+  SUBMISSION_HEALTH_LIVE: 'submissions.live',
+  SUBMISSION_HEALTH_READY: 'submissions.ready',
 } as const;
