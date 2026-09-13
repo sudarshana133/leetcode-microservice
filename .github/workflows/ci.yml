@@ -147,7 +147,7 @@ jobs:
         run: |
           ssh-keyscan -H "${{ matrix.host }}" >> ~/.ssh/known_hosts
 
-          ../../scripts/deploy.sh \
+          "$GITHUB_WORKSPACE/scripts/deploy.sh" \
           "${{ matrix.host }}" \
           "${{ matrix.path }}" \
           "$IMAGE_TAG"
