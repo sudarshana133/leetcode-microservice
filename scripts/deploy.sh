@@ -29,9 +29,9 @@ ssh \
     "sudarshanavsharma@$HOST" \
     "
         cd ~/leetcode-microservice/$DEPLOYMENT_PATH &&
-        IMAGE_TAG=$IMAGE_TAG docker compose pull
-        IMAGE_TAG=$IMAGE_TAG docker compose up -d &&
-
+        export IMAGE_TAG=$IMAGE_TAG &&
+        docker compose pull &&
+        docker compose up -d &&
 
         TIMEOUT=60
         INTERVAL=3
