@@ -141,14 +141,24 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-      - name: Deploy service
+      - name: Pull service image
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
           ssh-keyscan -H "${{ matrix.host }}" >> ~/.ssh/known_hosts
-          ssh \
-            -i ~/.ssh/deploy_key \
-            -o IdentitiesOnly=yes \
-            sudarshanavsharma@${{ matrix.host }} \
-            "cd ~/leetcode-microservice/${{ matrix.path }} && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d && \
-            docker image prune -af"
+
+          ../../scripts/deploy.sh \
+          "${{ matrix.host }}" \
+          "${{ matrix.path }}" \
+          "$IMAGE_TAG"
+      # - name: Deploy service
+      #   env:
+      #     IMAGE_TAG: ${{ github.sha }}
+      #   run: |
+      #     ssh-keyscan -H "${{ matrix.host }}" >> ~/.ssh/known_hosts
+      #     ssh \
+      #       -i ~/.ssh/deploy_key \
+      #       -o IdentitiesOnly=yes \
+      #       sudarshanavsharma@${{ matrix.host }} \
+      #       "cd ~/leetcode-microservice/${{ matrix.path }} && IMAGE_TAG=${IMAGE_TAG} docker compose pull && IMAGE_TAG=${IMAGE_TAG} docker compose up -d && \
+      #       docker image prune -af"
