@@ -40,7 +40,7 @@ ssh \
         echo 'Waiting for containers to become healthy...'
 
         while [ \$ELAPSED -lt \$TIMEOUT ]; do
-            STATUSES=\$(docker compose ps -q | xargs -r docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}healthy{{end}}' 2>/devnull || true)
+            STATUSES=\$(docker compose ps -q | xargs -r docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}healthy{{end}}' 2>/dev/null || true)
 
             if [ -n \"\$STATUSES\" ] && ! echo \"\$STATUSES\" | grep -Eq 'starting|unhealthy'; then
                 echo 'All containers are healthy!'
