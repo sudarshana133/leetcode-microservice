@@ -10,3 +10,10 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - /tmp/leetcode-sandbox:/tmp/leetcode-sandbox
     stop_grace_period: 60s
+
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('net').connect(3003, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s

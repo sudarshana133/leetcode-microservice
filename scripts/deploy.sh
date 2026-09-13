@@ -30,7 +30,31 @@ ssh \
     "
         cd ~/leetcode-microservice/$DEPLOYMENT_PATH &&
         IMAGE_TAG=$IMAGE_TAG docker compose pull
-        IMAGE_TAG=$IMAGE_TAG docker compose up -d
+        IMAGE_TAG=$IMAGE_TAG docker compose up -d &&
+
+
+        TIMEOUT=60
+        INTERVAL=3
+        ELAPSED=0
+
+        echo 'Waiting for containers to become healthy...'
+
+        while [ \$ELAPSED -lt \$TIMEOUT ]; do
+            STATUSES=\$(docker compose ps -q | xargs -r docker inspect --format '{{.State.Health.Status}}' 2>/dev/null || true)
+
+            if [ -n \"\$STATUSES\" ] && ! echo \"\$STATUSES\" | grep -qv 'healthy'; then
+                echo 'All containers are healthy!'
+                exit 0
+            fi
+
+            echo \"Waiting... (\${ELAPSED}s / \${TIMEOUT}s)\"
+            sleep \$INTERVAL
+            ELAPSED=\$((ELAPSED + INTERVAL))
+        done
+
+        echo 'Deployment failed: Health check timed out.'
+        docker compose ps
+        exit 1
     "
 
 echo "Image pull completed successfully."
