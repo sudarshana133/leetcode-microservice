@@ -8,6 +8,8 @@
 
 set -euo pipefail
 
+set -x
+
 if [ "$#" -ne 3 ]; then
     echo "Usage: $0 <host> <deployment-path> <image-tag>"
     exit 1
@@ -28,6 +30,7 @@ ssh \
     "
         cd ~/leetcode-microservice/$DEPLOYMENT_PATH &&
         IMAGE_TAG=$IMAGE_TAG docker compose pull
+        IMAGE_TAG=$IMAGE_TAG docker compose up -d
     "
 
 echo "Image pull completed successfully."
